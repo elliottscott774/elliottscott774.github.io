@@ -191,7 +191,7 @@ const bobs = [];
 let frothTx; const froth = () => { // a ring of broken foam
   if (frothTx) return frothTx; const cv = document.createElement('canvas'), k = cv.getContext('2d'); cv.width = cv.height = 256; for (let i = 0; i < 520; i++) { const a = hash(i, 1) * 6.283, b = hash(i, 2), r = 100 + (hash(i, 3) + hash(i, 4) - 1) * 24 - b * b * 34, q = 3 + hash(i, 5) * 9, g = k.createRadialGradient(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 0, 128 + Math.cos(a) * r, 128 + Math.sin(a) * r, q); g.addColorStop(0, `rgba(255,255,255,${.5 * (.4 + .6 * noise(Math.cos(a) * 3 + 9, Math.sin(a) * 3 + 9))})`); g.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = g; k.fillRect(128 + Math.cos(a) * r - q, 128 + Math.sin(a) * r - q, q * 2, q * 2) }
   return frothTx = new THREE.CanvasTexture(cv) };
-let gulls, pod = [];
+let gulls, pod = [], podT = 0, moved = 0;
 function animals() {
   const w = [], lift = x => .03 * Math.sin(Math.min(1, x / .07) * 1.57) - Math.max(0, x - .07) * .28, q = (x, z, k) => [x * k, lift(x), z]; // wing: root, wrist, tip
   for (const k of [-1, 1]) { const a = q(.006, -.024, k), b = q(.006, .02, k), c = q(.065, -.03, k), d = q(.065, .008, k), e = q(.135, .012, k); w.push(...a, ...c, ...b, ...b, ...c, ...d, ...c, ...e, ...d) }
@@ -204,18 +204,20 @@ function animals() {
 }
 const GM = new THREE.Matrix4(), GE = new THREE.Euler(), GQ = new THREE.Quaternion();
 function move(t, night, hi) {
-  surface(t);
+  const gone = t - moved, dt = moved < 0 || gone > .1 || gone < 0 ? .016 : Math.min(gone, .05); moved = t; // after a pause the animals carry on from where they were
+  surface(dt);
   for (let i = 0; i < 20; i++) { const home = [[-6.6, 1.75, 8.2], [-.8, 1.7, 7], [-10.6, 2.0, 5.2], [3.6, 1.15, -.4], [7.2, 2.5, -4.2]][i % 5], a = t * (.22 + (i % 7) * .025) + i * 2.1, r = .8 + (i * 37 % 10) * .13, s = (1.05 + (i % 3) * .2) * (1 - night); GM.compose(tmp2.set(home[0] + Math.cos(a) * r * 1.3, home[1] + Math.sin(t * .4 + i) * .16 + (i % 4) * .13, home[2] + Math.sin(a) * r), GQ.setFromEuler(GE.set(0, -a + Math.PI, .32)), tmp3.set(s, s, s)); gulls.setMatrixAt(i, GM) } gulls.instanceMatrix.needsUpdate = true;
   fleet.userData.at.forEach(([x, z, a, k], i) => { const c = k > 1.2 ? t * .035 : 0; GM.compose(tmp2.set(x + Math.sin(c + a) * (k > 1.2 ? 1.6 : 0), Math.sin(t * 1.3 + a) * .006 - .004, z), GQ.setFromEuler(GE.set(Math.sin(t * 1.1 + a * 2) * .05, a + Math.sin(t * .15 + a) * .2, 0)), tmp3.set(k, k, k)); fleet.setMatrixAt(i, GM) }); fleet.instanceMatrix.needsUpdate = true;
   for (const [b, o] of bobs) { b.position.y = .012 + Math.sin(t * 1.6 + o) * .005; b.rotation.x = Math.sin(t * 1.2 + o) * .09 }
   for (const [b, o] of buses) { const u = 1 - Math.abs(((t * .008 + o) % 1) * 2 - 1), k = ((t * .008 + o) % 1) < .5 ? 1 : -1, q = road.getPointAt(clamp(u * .94 + .03)), a = road.getTangentAt(clamp(u * .94 + .03)); b.position.set(q.x - a.z * .024 * k, height(q.x, q.z) + .022, q.z + a.x * .024 * k); b.rotation.y = Math.atan2(-a.z, a.x) }
-  const here = 1 - ease(1.25, 1.45, p) + ease(4.6, 4.8, p); pod.forEach(([d, s], i) => { // they keep pace beside the boat
-    const c = 3.4, k = ((t + i * 1.13) % c) / c, up = k / .36, on = here > .5 && !calm.matches; d.visible = on && up < 1; s.visible = on && k > .02 && k < .62; const f = U.boat.value, side = .95 + i * .1, along = -.35 - i * .62 + (up - .5) * .75; const px = f.x + f.z * along - f.w * side * -1 * SIDE, pz = f.y + f.w * along - f.z * side * SIDE;
-    d.position.set(px, Math.sin(Math.PI * clamp(up)) * .3 - .06, pz); d.rotation.set(0, Math.atan2(-f.w, f.z), Math.cos(Math.PI * clamp(up)) * .95, 'YXZ');
-    const land = k > .34, q = land ? (k - .34) / .28 : k / .28, e = land ? .375 : -.375, al = -.35 - i * .62 + e; s.position.x = f.x + f.z * al + f.w * side * SIDE; s.position.z = f.y + f.w * al - f.z * side * SIDE; s.scale.setScalar(.03 + q * .17); s.material.opacity = Math.max(0, .75 * (1 - q)) });
+  const here = 1 - ease(1.25, 1.45, p) + ease(4.6, 4.8, p); podT += dt; pod.forEach((q, i) => { // they keep pace beside the boat; a leap stays where it began, however the page scrolls
+    const [d, s] = q, c = 3.4, n = (podT + i * 1.13) / c, turn = Math.floor(n), k = n - turn - .08, up = k / .36; if (q.turn !== turn) { q.turn = turn; q.on = here > .5; (q.from ||= new THREE.Vector4()).copy(U.boat.value) }
+    const on = q.on && !calm.matches, f = q.from, side = (.95 + i * .1) * SIDE, put = (m, al) => { m.position.x = f.x + f.z * al + f.w * side; m.position.z = f.y + f.w * al - f.z * side }, v = up * 2 - 1; d.visible = on && up < 1.22; s.visible = on && k > .02 && k < .62;
+    put(d, -.35 - i * .62 + v * .375); d.position.y = .24 - .3 * v * v; d.rotation.set(0, Math.atan2(-f.w, f.z), -v * .95, 'YXZ');
+    const land = k > .34, a = land ? (k - .34) / .28 : k / .28; put(s, -.35 - i * .62 + (land ? .375 : -.375)); s.scale.setScalar(.03 + Math.max(0, a) * .17); s.material.opacity = Math.max(0, .75 * (1 - a)) });
 }
 // ---------- a humpback: its back rolls out of the water, it blows, then lifts its tail and slips under. At sunset it jumps first ----------
-let humpback, blow, splash, foamA, foamB, begun = null; const BEND = { value: 0 };
+let humpback, blow, splash, foamA, foamB, dive = null; const BEND = { value: 0 };
 const spray = (n, tall, wide, size) => { // droplets thrown up and falling back; k runs from 0 to 1
   const a = [], b = []; for (let i = 0; i < n; i++) { const q = rnd() * 6.283, s = Math.sqrt(rnd()); a.push(Math.cos(q) * s, .55 + rnd() * .45, Math.sin(q) * s); b.push(rnd()) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); g.setAttribute('s', new THREE.Float32BufferAttribute(b, 1));
@@ -242,15 +244,24 @@ const SWIM = [[0, -.6, -.46, .22, 0, .12], [1.9, -.14, -.075, .09, 0, .2], [3.6,
 const FINALE = [[0, -1.25, -1.35, 1.15, 0, 0], [.9, -1.05, -.5, 1.12, .1, 0], [1.8, -.66, .27, .86, .6, -.12], [2.6, -.26, .12, .26, 1.15, -.1], [3.3, -.04, -.26, -.05, 1.3, 0], [4.4, .04, -1.2, -.1, 1.3, 0], [5.6, -.6, -1.2, .2, 0, 0], ...SWIM.map(([a, ...b]) => [a + LEAP, ...b])];
 const POSE = [0, 0, 0, 0, 0], HOMES = [[0, -.65, 8.93, Math.PI - .75, .95], [1, -7.99, 10.51, Math.PI - .5, .78], [5, -.95, .78, Math.PI - .5, .66]], // stop, place, heading, size, always on the near side of the boat; the last is measured from it
   TALL = [[0, -1.37, 9.9, Math.PI - .7, .8], [1, -5.95, 11.17, Math.PI - .6, .55], [5, .02, 1.62, Math.PI - .5, .5]]; // on a phone, in the open water below it
-function surface(t) {
-  const home = (W / H < .9 ? TALL : HOMES).find(h => Math.abs(p - h[0]) < .45), f = U.boat.value, x = home && home[1] + (home[0] === 5 ? stopsAt.x : 0), z = home && home[2] + (home[0] === 5 ? stopsAt.z : 0), show = home ? ease(.45, .25, Math.abs(p - home[0])) * ease(.55, .75, Math.hypot(f.x - x, f.y - z)) : 0;
-  const hide = () => { for (const m of [humpback, blow, splash, foamA, foamB]) m.visible = false }; if (!show) { begun = null; hide(); return } if (begun === null) begun = home[0] === 5 ? t : t - 15.2;
-  const jump = home[0] === 5, path = jump ? FINALE : SWIM, lead = jump ? LEAP : 0, s = calm.matches ? 2.8 + lead : (t - begun) % path[path.length - 1][0]; let i = 0; while (s > path[i + 1][0]) i++; const a = path[i], b = path[i + 1], o = path[Math.max(0, i - 1)], e = path[Math.min(path.length - 1, i + 2)], d = b[0] - a[0], u = (s - a[0]) / d;
+// Once it starts, a dive plays through on its own clock at one spot in the sea. Scrolling never moves or restarts it.
+const nearby = () => (W / H < .9 ? TALL : HOMES).find(h => Math.abs(p - h[0]) < .45), begin = (home, s) => ({ home, s, sink: 0, scared: false, x: home[1] + (home[0] === 5 ? stopsAt.x : 0), z: home[2] + (home[0] === 5 ? stopsAt.z : 0) });
+const gap = d => Math.hypot(U.boat.value.x - d.x, U.boat.value.y - d.z), inView = d => [-1.2, 0, 1].some(k => { tmp.set(d.x + Math.cos(d.home[3]) * d.home[4] * k, 0, d.z - Math.sin(d.home[3]) * d.home[4] * k).project(cam); return Math.abs(tmp.x) < 1.3 && Math.abs(tmp.y) < 1.3 && tmp.z < 1 });
+function surface(dt) {
+  cam.updateMatrixWorld(); const near = nearby(), still = calm.matches;
+  if (still) { dive = near ? begin(near, 2.8 + (near[0] === 5 ? LEAP : 0)) : null; if (dive && gap(dive) < .6) dive = null }
+  else {
+    if (dive) { const end = dive.home[0] === 5 ? LEAP : 0; dive.s += dt; if (gap(dive) < .62) dive.scared = true; if (dive.scared) dive.sink = Math.min(1, dive.sink + dt * .7); // the boat is too close: it slips under
+      if (dive.s >= end + 16) { if (near === dive.home) dive.s -= end + 16; else dive = null } else if (dive.sink === 1 || !inView(dive) || (dive.s > end + 9.6 && near !== dive.home)) dive = null }
+    if (!dive && near && Math.abs(p - near[0]) < .15) { const d = begin(near, near[0] === 5 ? 0 : 15.2); if (gap(d) > .7) dive = d }
+  }
+  if (!dive) { for (const m of [humpback, blow, splash, foamA, foamB]) m.visible = false; return }
+  const { home, s, x, z } = dive, jump = home[0] === 5, path = jump ? FINALE : SWIM, lead = jump ? LEAP : 0; let i = 0; while (s > path[i + 1][0]) i++; const a = path[i], b = path[i + 1], o = path[Math.max(0, i - 1)], e = path[Math.min(path.length - 1, i + 2)], d = b[0] - a[0], u = (s - a[0]) / d;
   for (let n = 1; n < 6; n++) { const m0 = i ? (b[n] - o[n]) / (b[0] - o[0]) * d : 0, m1 = i < path.length - 2 ? (e[n] - a[n]) / (e[0] - a[0]) * d : 0, u2 = u * u, u3 = u2 * u; POSE[n - 1] = (2 * u3 - 3 * u2 + 1) * a[n] + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * b[n] + (u3 - u2) * m1 }
   const h = home[3], size = home[4], cx = Math.cos(h) * size, sz = -Math.sin(h) * size, put = (m, al) => { m.position.x = x + cx * al; m.position.z = z + sz * al };
-  humpback.visible = true; put(humpback, POSE[0]); humpback.scale.setScalar(size); humpback.position.y = (POSE[1] - (1 - show) * 1.6) * size; humpback.rotation.set(POSE[3], h, POSE[2], 'YZX'); BEND.value = POSE[4];
-  const run = (m, from, len, al, y = 0) => { const k = (s - from) / len; m.visible = k > 0 && k < 1 && show > .6; if (m.visible) { put(m, al); m.position.y = y; m.scale.setScalar(size); m.material.uniforms.k.value = k } }; run(blow, 1.7 + lead, 2.6, .18, .06); splash.visible = false; if (jump && s < 6) (s < 2.55 ? run(splash, 1.1, 1.4, -1) : run(splash, 2.6, 2.1, -.05));
-  const pool = (m, from, len, al, wide) => { const k = (s - from) / len; m.visible = k > 0 && k < 1 && show > .6; if (m.visible) { put(m, al); m.scale.set(size * wide * (.25 + k * .75), 1, size * wide * (.2 + k * .55)); m.rotation.y = h; m.material.opacity = .6 * (1 - k) * (1 - k) * Math.min(1, k * 8) } }; if (s < lead - 1) { pool(foamA, 1.05, 2.8, -.9, .7); pool(foamB, 2.65, 3.3, -.1, 1.3) } else { pool(foamA, 1.2 + lead, 4.2, .05, .85); pool(foamB, 5.7 + lead, 3.6, .42, .5) }
+  humpback.visible = true; put(humpback, POSE[0]); humpback.scale.setScalar(size); humpback.position.y = (POSE[1] - ease(0, 1, dive.sink) * 1.6) * size; humpback.rotation.set(POSE[3], h, POSE[2], 'YZX'); BEND.value = POSE[4];
+  const run = (m, from, len, al, y = 0) => { const k = (s - from) / len; m.visible = k > 0 && k < 1; if (m.visible) { put(m, al); m.position.y = y; m.scale.setScalar(size); m.material.uniforms.k.value = k } }; run(blow, 1.7 + lead, 2.6, .18, .06); splash.visible = false; if (jump && s < 6) (s < 2.55 ? run(splash, 1.1, 1.4, -1) : run(splash, 2.6, 2.1, -.05));
+  const pool = (m, from, len, al, wide) => { const k = (s - from) / len; m.visible = k > 0 && k < 1; if (m.visible) { put(m, al); m.scale.set(size * wide * (.25 + k * .75), 1, size * wide * (.2 + k * .55)); m.rotation.y = h; m.material.opacity = .6 * (1 - k) * (1 - k) * Math.min(1, k * 8) } }; if (s < lead - 1) { pool(foamA, 1.05, 2.8, -.9, .7); pool(foamB, 2.65, 3.3, -.1, 1.3) } else { pool(foamA, 1.2 + lead, 4.2, .05, .85); pool(foamB, 5.7 + lead, 3.6, .42, .5) }
 }
 let stopsAt = new THREE.Vector3();
 const tmp2 = new THREE.Vector3(), tmp3 = new THREE.Vector3(), SIDE = -1;
@@ -590,13 +601,13 @@ const MOON = V(-.31, .165, .94).normalize(); // over the water, left of the cast
 const NOISE = `const vec3 MOON=vec3(${MOON.toArray().map(v => v.toFixed(4)).join(',')});float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}`;
-const U = { t: { value: 0 }, map: { value: null }, deep: { value: now[2] }, shoal: { value: now[3] }, hor: { value: now[1] }, top: { value: now[0] }, sun: { value: now[7] }, sunC: { value: now[4] }, night: { value: 0 }, boat: { value: new THREE.Vector4() }, eye: { value: V(0, 0, 0) } };
+const U = { t: { value: 0 }, map: { value: null }, deep: { value: now[2] }, shoal: { value: now[3] }, hor: { value: now[1] }, top: { value: now[0] }, sun: { value: now[7] }, sunC: { value: now[4] }, night: { value: 0 }, boat: { value: new THREE.Vector4() }, wake: { value: new THREE.Vector4() }, eye: { value: V(0, 0, 0) } };
 function sea() {
   const w = GW, h = GH, px = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px[j * w + i] = clamp((GRID[j * w + i] + 3) / 3.5) * 255;
   const tx = new THREE.DataTexture(px, w, h, THREE.RedFormat); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.unpackAlignment = 1; tx.needsUpdate = true; U.map.value = tx;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(300, 300).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
     uniforms: U, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader: `uniform float t,night;uniform sampler2D map;uniform vec3 deep,shoal,hor,top,sun,sunC,eye;uniform vec4 boat;varying vec3 w;${NOISE}
+    fragmentShader: `uniform float t,night;uniform sampler2D map;uniform vec3 deep,shoal,hor,top,sun,sunC,eye;uniform vec4 boat,wake;varying vec3 w;${NOISE}
 void main(){vec2 p=w.xz;float far=length(eye-w);float near=smoothstep(9.,2.,far);
  float d=-(texture2D(map,(p-vec2(${B.x0.toFixed(1)},${B.z0.toFixed(1)}))/vec2(${B.w.toFixed(1)},${B.h.toFixed(1)})).r*3.5-3.);
  float edge=max(max(abs(p.x)-15.,p.y-13.),-p.y-11.);d=mix(d,3.,smoothstep(0.,2.,edge));
@@ -604,19 +615,32 @@ void main(){vec2 p=w.xz;float far=length(eye-w);float near=smoothstep(9.,2.,far)
  // Wind waves: a sum of sharp crests that drag each other along. Each one fades out before it gets too small to draw.
  vec2 sl=vec2(0.),wp=p+vec2(vn(p*.35),vn(p*.35+9.))*.9;float hs=0.,ws=0.,fq=2.3,wt=1.,sp=.9,an=0.;
  for(int i=0;i<13;i++){float ang=.55+sin(an)*1.15;vec2 dr=vec2(cos(ang),sin(ang));float x=dot(dr,wp)*fq+t*sp+an,a=wt*exp(-far*far*fq*fq*.000021-far*fq*.004),e=exp(sin(x)-1.);float dx=e*cos(x);sl+=dr*dx*a*fq;hs+=e*a;ws+=wt;wp-=dr*dx*wt*.16/fq*2.3;wt*=.79;fq*=1.27;sp*=1.13;an+=1232.399;}
- float calmer=mix(.45,1.,smoothstep(.05,1.2,d));sl*=mix(.021,.046,near)*calmer;hs/=ws;float q=fb(p*2.6+vec2(t*.16,t*.1));vec3 n=normalize(vec3(-sl.x,1.,-sl.y));
+ float calmer=mix(.45,1.,smoothstep(.05,1.2,d));sl*=mix(.021,.046,near)*calmer;hs/=ws;float q=fb(p*2.6+vec2(t*.16,t*.1));vec3 n0=normalize(vec3(-sl.x,1.,-sl.y));
+ vec2 b=p-boat.xy,f=boat.zw;float al=-dot(b,f),lat0=dot(b,vec2(-f.y,f.x)),lat=lat0-wake.z*max(al,0.)*max(al,0.),ac=abs(lat);
+ float wakeFade=smoothstep(22.,5.,far),surge=wake.y,arm=.10+max(al+.38,0.)*mix(.17,.24,surge);
+ float wakeEnv=smoothstep(-.46,.14,al)*exp(-max(al-.05,0.)*mix(1.45,.68,surge));
+ float kw=wakeEnv*exp(-max(al,0.)*.35)*smoothstep(.20+max(al,0.)*.07,0.,abs(ac-arm))*wakeFade;
+ float kWave=(cos((ac-arm)*24.-wake.x*5.5)*.65+cos((al-ac*1.35)*15.-wake.x*11.)*.55)*kw*mix(.018,.085,surge);
+ vec2 kDir=vec2(-f.y,f.x)*(lat/(ac+.04));vec3 n=normalize(n0+vec3(kDir.x*kWave,0.,kDir.y*kWave));
  float reef=fb(p*1.3+4.);float bed=smoothstep(.56,.7,fb(p*2.3+11.));
  vec3 c=mix(shoal,deep,smoothstep(.0,1.7,d+(reef-.5)*.9));c=mix(c,mix(deep,shoal,.28),bed*smoothstep(.12,.5,d)*smoothstep(1.7,.7,d)*.6);float net=1.-abs(vn(p*5.+vec2(t*.35,-t*.2)+q)*2.-1.),nt2=1.-abs(vn(p*6.3-vec2(t*.3,t*.25)-q)*2.-1.);c+=sunC*pow(net*nt2,7.)*.42*smoothstep(1.1,.05,d)*(1.-night*.8)*smoothstep(16.,4.,far);c*=mix(1.,.84+hs*.62,detail)*(1.+clamp(dot(n.xz,normalize(sun.xz))*1.5,-.24,.34)*mix(.5,1.,near)*(1.-night*.5));c=mix(c,shoal,smoothstep(.36,.75,hs)*.2*detail*smoothstep(.2,1.,d));
  vec3 v=normalize(eye-w);float fr=.02+.98*pow(1.-max(dot(n,v),0.),5.);vec3 sk=reflect(-v,n);c=mix(c,mix(hor,top,clamp(.3+sk.y*1.9,0.,1.)),fr*.62);
  vec3 r=reflect(-sun,n);float gl=max(dot(r,v),0.);c+=sunC*(pow(gl,90.)*.5+pow(gl,500.)*1.6*detail);
  vec3 mr=reflect(-MOON,normalize(vec3(n.x*1.6,n.y,n.z*1.6)));float mg=max(dot(mr,v),0.);c+=vec3(.86,.9,1.)*night*(pow(mg,130.)*.17+pow(mg,900.)*.75);
- float ring=sin(d*15.-t*1.1+q*5.);float foam=smoothstep(.72,.95,ring)*smoothstep(.55,.05,d)*.55+smoothstep(.09,.02,d+(q-.5)*.08);
- vec2 b=p-boat.xy,f=boat.zw;float al=-dot(b,f),ac=abs(dot(b,vec2(-f.y,f.x)));
+ float ring=sin(d*15.-t*1.1+q*5.);float foam=smoothstep(.72,.95,ring)*smoothstep(.55,.05,d)*.52*smoothstep(26.,7.,far)+smoothstep(.09,.02,d+(q-.5)*.08);
  // The boat mirrored in the water: follow the reflected view to the upright plane through its keel
- {vec3 m=reflect(-v,normalize(mix(vec3(0.,1.,0.),n,.8))),sd=vec3(-f.y,0.,f.x);float dn=dot(m,sd),k=-dot(vec3(b.x,0.,b.y),sd)/(abs(dn)<.001?.001:dn);if(k>0.&&k<3.){vec3 g=vec3(b.x,0.,b.y)+m*k;float X=dot(g.xz,f),Y=g.y;float w1=.012+k*.03;float mainS=smoothstep(-w1,w1,Y-.3)*smoothstep(-w1,w1,.12-X)*smoothstep(-w1,w1,X+.46-.58*(Y-.3)/1.27),jibS=smoothstep(-w1,w1,Y-.21)*smoothstep(-w1,w1,.565-.41*(Y-.21)/1.17-X)*smoothstep(-w1,w1,X-.15),hl=smoothstep(-w1,w1,.17-Y)*smoothstep(-w1,w1,.5+Y*.35-abs(X-.02));float a=max(max(mainS,jibS)*exp(-Y*.9),hl*.9);vec3 bc=mix(mix(vec3(.93,.95,.94),vec3(.95,.38,.3),jibS*(1.-mainS)),vec3(.8,.87,.89),hl);bc*=mix(1.,.3,night);c=mix(c,bc,a*(.13+fr*.5));}}
- float wake=smoothstep(.0,.25,al+.45)*exp(-max(al,0.)*.95);float arm=.1+al*.2;
- float hx=(al-.0)/.6,hd=length(vec2(hx,ac/.172));c*=mix(.66,1.,smoothstep(.85,1.75,hd));foam+=smoothstep(.2,.0,abs(hd-1.06-(q-.5)*.22))*(.35+.6*q)*smoothstep(.75,-.55,al*1.1)+smoothstep(.16,.02,length(vec2(al+.56,ac)))*.6;
- foam+=wake*(smoothstep(.07+al*.02,0.,abs(ac-arm))*(.05+1.3*smoothstep(.3,.75,fb(p*7.-f*t*.4)))*.8+smoothstep(arm,0.,ac)*smoothstep(.45,.75,fb(p*9.-f*t*.8))*.6)*step(-.4,al);
+ {vec3 m=reflect(-v,normalize(mix(vec3(0.,1.,0.),n0,.65))),sd=vec3(-f.y,0.,f.x);float dn=dot(m,sd),k=-dot(vec3(b.x,0.,b.y),sd)/(abs(dn)<.001?.001:dn);if(k>0.&&k<3.){vec3 g=vec3(b.x,0.,b.y)+m*k;float X=dot(g.xz,f),Y=g.y;float w1=.012+k*.03;float mainS=smoothstep(-w1,w1,Y-.3)*smoothstep(-w1,w1,.12-X)*smoothstep(-w1,w1,X+.46-.58*(Y-.3)/1.27),jibS=smoothstep(-w1,w1,Y-.21)*smoothstep(-w1,w1,.565-.41*(Y-.21)/1.17-X)*smoothstep(-w1,w1,X-.15),hl=smoothstep(-w1,w1,.17-Y)*smoothstep(-w1,w1,.5+Y*.35-abs(X-.02));float a=max(max(mainS,jibS)*exp(-Y*.9),hl*.9);vec3 bc=mix(mix(vec3(.93,.95,.94),vec3(.95,.38,.3),jibS*(1.-mainS)),vec3(.8,.87,.89),hl);bc*=mix(1.,.3,night);c=mix(c,bc,a*(.13+fr*.5));}}
+ // Reactive boat-local wake foam: streams aft while cruising and surges smoothly as the boat sails between stops
+ vec2 wu1=vec2((al-wake.x*.95)*2.6,lat*5.4),wu2=vec2((al-wake.x*1.28)*4.1,lat*7.6+sin(al*3.2-wake.x*2.4)*.28);
+ float wn1=fb(wu1),wn2=fb(wu2+vec2(2.3,5.1)),lace=vn(wu2*1.45+vec2(-wake.x*.4,1.7));
+ float chevron=.5+.5*sin((al-ac*1.35)*14.-wake.x*11.+wn1*2.2),wtex=wn1*.46+wn2*.34+lace*.20;
+ float hx=al/.58,hd=length(vec2(hx,abs(lat0)/.168));c*=mix(.68,1.,smoothstep(.85,1.8,hd));
+ float hullF=smoothstep(.12,.0,abs(hd-1.01-(wn1-.5)*.10))*(mix(.18,.28,surge)+mix(.26,.58,surge)*wtex)*smoothstep(.72,-.48,al*1.1);
+ float bowF=smoothstep(.10+surge*.05,.012,length(vec2((al+.47)*1.35,max(abs(lat0)-.032,0.)*2.1)))*smoothstep(.18,.0,abs(lat0))*mix(.16,.72,surge)*(.55+.45*wn2);
+ float armF=smoothstep(.095+max(al,0.)*.042,0.,abs(ac-arm))*mix(.12,1.,smoothstep(.26,.72,wtex*.72+chevron*.28))*mix(.22,.92,surge);
+ float midF=smoothstep(arm*.84,0.,ac)*smoothstep(.14,.52,al)*smoothstep(.34,.76,wn2*.62+lace*.38)*mix(.10,.58,surge);
+ float wakeFoam=(hullF+bowF+wakeEnv*(armF+midF))*wakeFade;
+ c=mix(c,mix(shoal,vec3(1.),.48)*mix(1.,.38,night),clamp(wakeFoam*.48,0.,.5));foam+=wakeFoam*.84;
  c=mix(c,mix(vec3(1.),hor,.12)*mix(1.,.42,night),clamp(foam,0.,.92));
  c=mix(c,mix(c,mix(hor,top,.55),.55),smoothstep(9.,34.,far)*(1.-night*.5));c=mix(c,hor,smoothstep(26.,96.,far));gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
@@ -657,8 +681,9 @@ function aim() { // the subject sits right of the words, or above them on a phon
 function place() { // where the page is, measured in stops
   const y = scrollY, mid = stops.map(s => s.offsetTop + s.offsetHeight / 2 - innerHeight / 2); mid[0] = 0; mid[mid.length - 1] = Math.min(mid[mid.length - 1], document.documentElement.scrollHeight - innerHeight);
   let i = 0; while (i < mid.length - 2 && y > mid[i + 1]) i++; want = i + clamp((y - mid[i]) / (mid[i + 1] - mid[i] || 1));
-  const shown = stops.some(s => { const r = s.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }); if (shown !== alive) { alive = shown; if (alive) p = want } if (alive && !raf) raf = requestAnimationFrame(frame);
+  const shown = stops.some(s => { const r = s.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }); if (shown !== alive) { alive = shown; if (alive) { p = want; moved = -1; wakeT = -1; prevBoat.set(0, 0, 0) } else { if (raf) { cancelAnimationFrame(raf); raf = 0 } if (tag) { tag.style.opacity = 0; tag.style.visibility = 'hidden' } } } if (alive && !raf) raf = requestAnimationFrame(frame);
 }
+let wakeT = -1, wakeP = 0, wakeV = 0, wakeB = 0; const prevBoat = V(0, 0, 0);
 const P = V(0, 0, 0), T = V(0, 0, 0), tmp = V(0, 0, 0);
 function draw(ms) {
   const t = calm.matches ? 4 : ms / 1000, i = Math.min(Math.floor(p), wide.length - 2), f = p - i, k = calm.matches ? Math.round(f) : ease(.14, .86, f);
@@ -671,6 +696,13 @@ function draw(ms) {
   cam.position.copy(P); cam.lookAt(T); U.eye.value.copy(P); domeRef.position.set(P.x, 0, P.z);
   const u = mix(stopsU[i], stopsU[i + 1], calm.matches ? k : mix(f, k, .5)) % 1, at = curve.getPointAt(u), tan = curve.getTangentAt(u);
   boat.position.set(at.x, Math.sin(t * 1.4) * .015, at.z); boat.rotation.y = Math.atan2(-tan.z, tan.x); hull.rotation.set(-.13 + Math.sin(t * .9) * .035, 0, Math.sin(t * 1.25) * .028); U.boat.value.set(at.x, at.z, tan.x, tan.z);
+  { const wdt = wakeT < 0 ? .016 : Math.min(Math.max(t - wakeT, 0), .05); wakeT = t;
+    const fwd = prevBoat.lengthSq() ? (at.x - prevBoat.x) * tan.x + (at.z - prevBoat.z) * tan.z : 0; prevBoat.copy(at);
+    const spd = Math.abs(fwd) / Math.max(wdt, .008), goalV = clamp(spd / 2, 0, 1);
+    wakeV += (goalV - wakeV) * (1 - Math.exp(-wdt / (goalV > wakeV ? .14 : .55)));
+    wakeP += wdt * (.12 + wakeV * .85) + clamp(fwd, 0, .24) * .7;
+    const tb = curve.getTangentAt((u - .015 + 1) % 1), bGoal = clamp(((tan.x - tb.x) * -tan.z + (tan.z - tb.z) * tan.x) * .75, -.24, .24);
+    wakeB += (bGoal - wakeB) * (1 - Math.exp(-wdt / .25)); U.wake.value.set(wakeP, wakeV, wakeB, 0); }
   const hi = ease(4.45, 4.85, p); armL.rotation.z = .16; armR.rotation.z = mix(-.16, -2.62 + (calm.matches ? 0 : Math.sin(t * 7.5) * .42), hi); skipper.rotation.y = mix(0, -.12, hi);
   fan.rotation.x = t * 11; for (const [m, k] of shiny) m.envMapIntensity = k * mix(1, .2, night);
   sun.color.copy(now[4]); sun.intensity = now[5]; sun.target.position.copy(T); sun.position.copy(T).addScaledVector(now[7], 16); sky.intensity = now[6]; sky.color.copy(now[1]); scene.fog.color.copy(now[1]); shade.opacity = mix(.3, .14, night); crowns.emissiveIntensity = mix(.22, .62, night); move(t, night); lamp.intensity = night * .9; painter.rotation.set(1.98 + Math.sin(t * 2.1) * .16, 0, Math.sin(t * 1.3) * .22);
@@ -687,7 +719,7 @@ function draw(ms) {
   drone.rotation.y = .4 + Math.sin(t * .4) * .25 + (p - 2) * 1.1;
   players.forEach(([f, x, z, o, k]) => { const q = f.position, a = Math.sin(t * .8 + o) * .055 * k, b = Math.cos(t * .62 + o * 2) * .05 * k; q.x = x + a; q.z = z + b; GM.compose(tmp2.set(q.x, .01 + Math.abs(Math.sin(t * 6.5 + f.slot * 2.1)) * .003, q.z), GQ.setFromEuler(GE.set(0, Math.atan2(ball.position.x - q.x, ball.position.z - q.z), 0)), tmp3.setScalar(.98)); f.mesh.setMatrixAt(f.slot, GM); f.mesh.instanceMatrix.needsUpdate = true });
   if (tag) { // the drone's label hangs above it while the career card is on screen
-    const a = ease(.2, .08, Math.abs(p - 2)); tag.style.opacity = a; tag.style.visibility = a ? 'visible' : 'hidden';
+    const a = alive && W > 860 ? ease(.2, .08, Math.abs(p - 2)) : 0; tag.style.opacity = a; tag.style.visibility = a ? 'visible' : 'hidden';
     if (a) { tmp.copy(drone.position); tmp.y += .13; tmp.project(cam); const x = (tmp.x + 1) / 2 * W, y = (1 - tmp.y) / 2 * H, w = tag.offsetWidth, h = tag.offsetHeight, l = clamp(x - w / 2, 16, W - w - 16), gap = Math.max(14, Math.min(H * .07, y - h - 12)); tag.style.transform = `translate(${l}px,${y - gap - h}px)`; tag.style.setProperty('--x', x - l + 'px'); tag.style.setProperty('--l', gap + 'px'); if (W / H < .9 && (y - gap - h < 4 || tag.previousElementSibling.querySelector('.note').getBoundingClientRect().top < y - gap + 8)) tag.style.visibility = 'hidden' } // no room on a small phone
   }
   renderer.render(scene, cam);
@@ -711,6 +743,6 @@ const breathe = () => new Promise(r => setTimeout(r));
   size(); p = want; raf = 1; await renderer.compileAsync(scene, cam); raf = 0; addEventListener('resize', size); addEventListener('scroll', place, { passive: true }); document.addEventListener('visibilitychange', place); calm.addEventListener('change', place);
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { ptr.a = e.clientX / innerWidth * 2 - 1; ptr.b = e.clientY / innerHeight * 2 - 1 }, { passive: true });
   if (document.fonts) document.fonts.ready.then(place); addEventListener('load', size);
-  draw(performance.now()); canvas.classList.add('on'); window.__sea = { look: a => { close = a }, whale: s => { begun = performance.now() / 1000 - s }, stopsU, at: () => p, k: () => size.k || 1, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+  draw(performance.now()); canvas.classList.add('on'); window.__sea = { life: () => [humpback, ...pod.map(q => q[0])].map(m => { tmp.copy(m.position).project(cam); return [m.visible, m.position.x, m.position.y, m.position.z, m.rotation.z, Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 && tmp.z < 1, m === humpback ? .2 * m.scale.x : .06] }), look: a => { close = a }, whale: s => { dive = begin(nearby(), s) }, stopsU, at: () => p, k: () => size.k || 1, info: () => ({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
   place();
 } catch (e) { console.warn('3D view unavailable:', e.message) } })();

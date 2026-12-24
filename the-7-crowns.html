@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 7 Crowns | Elliott Scott</title>
+<meta name="description" content="How The 7 Crowns works: an AI fantasy game that runs in the browser on Cloudflare.">
+<meta name="theme-color" content="#0b5a70">
+<meta property="og:title" content="The 7 Crowns | Elliott Scott">
+<meta property="og:description" content="How The 7 Crowns works: an AI fantasy game that runs in the browser on Cloudflare.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://elliottscott774.github.io/the-7-crowns.html">
+<meta property="og:image" content="https://elliottscott774.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://elliottscott774.github.io/the-7-crowns.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="green page"><div class="wrap"><nav aria-label="Main"><a href="index.html">Elliott Scott</a><a href="index.html#career">Career</a><a href="index.html#projects">Projects</a><a href="index.html#games">Games</a></nav>
+<h1>The 7 Crowns</h1><p class="lead">It’s like playing D&amp;D with an AI. You say what happens, then roll for success.</p><div class="links"><a class="btn" href="https://the-7-crowns.seven-crowns.workers.dev/" target="_blank" rel="noopener">Open the game<span class="sr"> (opens in a new tab)</span></a></div>
+<div class="stage"><img src="assets/crowns-title.webp" width="1920" height="1020" alt="The 7 Crowns title page, shown as an open storybook on a candlelit desk"></div></div></header>
+<main id="main"><section><div class="wrap"><div class="split"><h2>What happens in a turn</h2><div><p>You type what you want to do. The game sends it to an OpenAI model along with the parts of the world that matter right then, such as where you are and who is with you.</p><p>The model judges how hard the action is, but it doesn’t roll the dice. The game’s own code does that, so the AI can’t decide whether you got lucky.</p><p>The model answers with structured data as well as prose. It can give you an item, reveal a place or start a fight, but only by choosing from a fixed list of actions. Each answer is checked against a schema before the world changes.</p></div></div>
+<div class="rule"><div class="split"><h2>Keeping the world consistent</h2><div><p>Places and roads are stored as a graph, so a road someone tells you about joins up with the rest of the map. Characters remember what they have seen and heard, and they don’t all know the same things.</p><p>AI requests go through a queue. Whatever the player is waiting for goes first, and background work fits in around it.</p></div></div></div>
+<div class="rule"><div class="split"><h2>Hosting</h2><div><p>The game runs in the browser, and Cloudflare serves the files. A small Cloudflare Worker sits behind it to store saves and pass requests on to OpenAI.</p><p>Cloudflare Access handles sign-in by emailing a one-time code. The Worker checks that sign-in on every request and uses it to find the player’s saves in R2, which is Cloudflare’s file storage.</p><p>Every save has a version tag. If the game is open on two devices, the Worker refuses a save from the one that has fallen behind, so it can’t overwrite newer progress.</p><p>Players use their own OpenAI key. It stays in their browser, and the Worker passes it along without storing it.</p></div></div></div>
+<div class="rule"><div class="split"><h2>Built with</h2><div><p>React, TypeScript, Zustand, Zod and Vite, on Cloudflare Workers, Access and R2. There is also a desktop version made with Electron.</p></div></div></div>
+<div class="more rule"><a href="index.html#games">Games</a><a href="water-currents.html">Next: Water Currents</a></div></div></section></main>
+<footer class="green"><div class="wrap"><h2>Elliott Scott</h2><div class="links"><a href="mailto:elliottscott774@gmail.com">elliottscott774@gmail.com</a><a href="https://www.linkedin.com/in/elliottscott774/" target="_blank" rel="noopener">LinkedIn<span class="sr"> (opens in a new tab)</span></a><a href="https://github.com/elliottscott774" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a></div></div></footer>
+
+</body>
+</html>
