@@ -1,0 +1,14 @@
+Background music on this site
+
+"Warm Breeze" is an original piece, performed with recordings of real instruments:
+
+Alto saxophone: MTG Solo Saxophones, recorded by the Music Technology Group (UPF),
+  prepared by kinwie. Licensed CC BY 4.0. The recordings were re-pitched and mixed.
+  https://github.com/sfzinstruments/MTG.SoloSax
+  https://creativecommons.org/licenses/by/4.0/
+Trumpet: University of Iowa Musical Instrument Samples (free to use without restrictions).
+Vibraphone: VCSL, Versilian Studios (CC0).
+Electric piano: jRhodes3d by Jeff Learman.
+Nylon guitar: FreePats Spanish Classical Guitar (CC0).
+Double bass, kick drum and hi-hat: Sneakybass and Swirly Drums, Karoryfer Samples (CC0).
+Shaker and cross-stick: Virtuosity Drums, Versilian Studios and Karoryfer Samples (CC0).

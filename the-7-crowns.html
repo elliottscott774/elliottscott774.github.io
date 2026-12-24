@@ -18,7 +18,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="green page"><div class="wrap"><nav aria-label="Main"><a href="index.html">Elliott Scott</a><a href="index.html#career">Career</a><a href="index.html#projects">Projects</a><a href="index.html#games">Games</a></nav>
+<header class="green page"><div class="wrap"><nav aria-label="Main"><a href="index.html">Elliott Scott</a><a href="index.html#career">Career</a><a href="index.html#projects">Projects</a><a href="index.html#games">Games</a><div class="bgm" data-state="muted" role="group" aria-label="Background music"><button type="button" class="bgm-btn" id="bgm-mute" aria-label="Play music" title="Play music"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="bgm-w1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path class="bgm-w2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path class="bgm-x" d="m22 9-6 6M16 9l6 6"/></svg></button><input type="range" class="bgm-vol" id="bgm-vol" min="0" max="1" step="0.01" value="0" aria-label="Music volume"></div></nav>
 <h1>The 7 Crowns</h1><p class="lead">It’s like playing D&amp;D with an AI. You say what happens, then roll for success.</p><div class="links"><a class="btn" href="https://the-7-crowns.seven-crowns.workers.dev/" target="_blank" rel="noopener">Open the game<span class="sr"> (opens in a new tab)</span></a></div>
 <div class="stage"><img src="assets/crowns-title.webp" width="1920" height="1020" alt="The 7 Crowns title page, shown as an open storybook on a candlelit desk"></div></div></header>
 <main id="main"><section><div class="wrap"><div class="split"><h2>What happens in a turn</h2><div><p>You type what you want to do. The game sends it to an OpenAI model along with the parts of the world that matter right then, such as where you are and who is with you.</p><p>The model judges how hard the action is, but it doesn’t roll the dice. The game’s own code does that, so the AI can’t decide whether you got lucky.</p><p>The model answers with structured data as well as prose. It can give you an item, reveal a place or start a fight, but only by choosing from a fixed list of actions. Each answer is checked against a schema before the world changes.</p></div></div>
@@ -27,6 +27,6 @@
 <div class="rule"><div class="split"><h2>Built with</h2><div><p>React, TypeScript, Zustand, Zod and Vite, on Cloudflare Workers, Access and R2. There is also a desktop version made with Electron.</p></div></div></div>
 <div class="more rule"><a href="index.html#games">Games</a><a href="water-currents.html">Next: Water Currents</a></div></div></section></main>
 <footer class="green"><div class="wrap"><h2>Elliott Scott</h2><div class="links"><a href="mailto:elliottscott774@gmail.com">elliottscott774@gmail.com</a><a href="https://www.linkedin.com/in/elliottscott774/" target="_blank" rel="noopener">LinkedIn<span class="sr"> (opens in a new tab)</span></a><a href="https://github.com/elliottscott774" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a></div></div></footer>
-
+<script src="assets/music.js" defer></script>
 </body>
 </html>

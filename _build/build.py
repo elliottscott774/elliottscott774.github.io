@@ -53,6 +53,20 @@ def new_tab(m):
     return f'<a {m[1]}href="{m[2]}"{m[3]} target="_blank" rel="noopener">{m[4]}<span class="sr"> (opens in a new tab)</span></a>'
 
 
+BGM_CTRL = (
+    '<div class="bgm" data-state="muted" role="group" aria-label="Background music">'
+    '<button type="button" class="bgm-btn" id="bgm-mute" aria-label="Play music" title="Play music">'
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M11 5 6 9H2v6h4l5 4z"/>'
+    '<path class="bgm-w1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>'
+    '<path class="bgm-w2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
+    '<path class="bgm-x" d="m22 9-6 6M16 9l6 6"/>'
+    '</svg></button>'
+    '<input type="range" class="bgm-vol" id="bgm-vol" min="0" max="1" step="0.01" value="0" aria-label="Music volume">'
+    '</div>'
+)
+
+
 def page(name, title, desc, body, current="", script="", sea=False):
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == current else ""}>{t}</a>' for h, t in
                   [("index.html", "Elliott Scott"), ("index.html#career", "Career"), ("index.html#projects", "Projects"), ("index.html#games", "Games")])
@@ -76,9 +90,9 @@ def page(name, title, desc, body, current="", script="", sea=False):
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-{body.replace("<!--nav-->", f'<nav aria-label="Main">{nav}</nav>')}
+{body.replace("<!--nav-->", f'<nav aria-label="Main">{nav}{BGM_CTRL}</nav>')}
 <footer class="{"shore" if sea else "green"}"{" data-stop" if sea else ""}><div class="wrap"><h2>{"Get in touch" if sea else "Elliott Scott"}</h2><div class="links"><a href="{MAIL}">elliottscott774@gmail.com</a><a href="{LI}">LinkedIn</a><a href="{GH}">GitHub</a></div></div></footer>
-{f"<script>{script}</script>" if script else ""}{'<script src="assets/scene.js" defer></script>' if sea else ""}
+{f"<script>{script}</script>" if script else ""}<script src="assets/music.js" defer></script>{'<script src="assets/scene.js" defer></script>' if sea else ""}
 </body>
 </html>
 """

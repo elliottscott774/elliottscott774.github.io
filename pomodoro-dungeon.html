@@ -18,7 +18,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="green page"><div class="wrap"><nav aria-label="Main"><a href="index.html">Elliott Scott</a><a href="index.html#career">Career</a><a href="index.html#projects">Projects</a><a href="index.html#games">Games</a></nav>
+<header class="green page"><div class="wrap"><nav aria-label="Main"><a href="index.html">Elliott Scott</a><a href="index.html#career">Career</a><a href="index.html#projects">Projects</a><a href="index.html#games">Games</a><div class="bgm" data-state="muted" role="group" aria-label="Background music"><button type="button" class="bgm-btn" id="bgm-mute" aria-label="Play music" title="Play music"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="bgm-w1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path class="bgm-w2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path class="bgm-x" d="m22 9-6 6M16 9l6 6"/></svg></button><input type="range" class="bgm-vol" id="bgm-vol" min="0" max="1" step="0.01" value="0" aria-label="Music volume"></div></nav>
 <h1>Pomodoro Dungeon</h1><p class="lead">A focus timer for Windows with a 3D dungeon inside it. It sits in a corner of the desktop while you study.</p>
 <div class="stage"><video src="assets/pomodoro-dungeon.mp4" poster="assets/dungeon-poster.jpg" controls playsinline preload="metadata" width="1920" height="1080" aria-label="The knight exploring, fighting two bosses, dying and returning, then the campfire screen shown during a break"></video><figure><figcaption>Recorded in the app. The study history is sample data. No sound.</figcaption></figure></div></div></header>
 <main id="main"><section><div class="wrap"><div class="split"><h2>How it works</h2><div><p>Start a session and the knight sets off alone through crypts, flooded halls, catacombs and a forge, with a boss at the end of each one.</p><p>Staying focused makes the knight stronger: half again as strong after 25 minutes, and twice as strong after 50. A long pause wears some of that away.</p><p>When the knight falls, the next attempt starts a little stronger.</p></div></div>
@@ -27,6 +27,6 @@
 <div class="rule"><div class="split"><h2>Built with</h2><div><p>TypeScript, three.js and Electron. Every model, texture, sound and level is made by the app’s own code.</p></div></div></div>
 <div class="more rule"><a href="index.html#games">Games</a><a href="routes.html">Next: Predicting NFL receiver routes</a></div></div></section></main>
 <footer class="green"><div class="wrap"><h2>Elliott Scott</h2><div class="links"><a href="mailto:elliottscott774@gmail.com">elliottscott774@gmail.com</a><a href="https://www.linkedin.com/in/elliottscott774/" target="_blank" rel="noopener">LinkedIn<span class="sr"> (opens in a new tab)</span></a><a href="https://github.com/elliottscott774" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a></div></div></footer>
-
+<script src="assets/music.js" defer></script>
 </body>
 </html>
