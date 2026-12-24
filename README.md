@@ -6,6 +6,6 @@ Static site for GitHub Pages. The pages, `style.css` and `assets/scene.js` are g
 - `_build/scene.js` is the 3D island on the home page (three.js). `_build/coast.json` is Bermuda's coastline from Natural Earth, public domain.
 - `_build/book.js` turns the pages of The 7 Crowns book. `_build/paper.json` is the bending sheet and `assets/book-pages.js` holds the printed pages.
 - `_build/make.sh <folder>` bundles the scene and writes the pages. The folder needs `npm i three@0.170.0 esbuild@0.24.0`.
-- Home page sections carry `data-stop`, the number of the camera view in `_build/scene.js` they belong to, so they can be reordered.
+- Home page sections carry `data-stop`, the number of the camera view in `_build/scene.js` they belong to. Keep the numbers in rising order down the page: the camera flies through every view in between.
 
 Font: Instrument Sans, SIL Open Font License.

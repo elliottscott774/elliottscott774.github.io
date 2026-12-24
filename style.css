@@ -75,7 +75,7 @@ video{display:block;width:100%;height:auto;background:#000}.stage video,.stage i
 #sea{position:fixed;inset:0;width:100%;height:100lvh;z-index:-1;background:#0b5a70 url(assets/sea.jpg) 50% 50%/cover}
 .home{background:#0b5a70}
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;color:#fff;--o:1}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#042836e6,#042836b3 30%,#04283600 60%);-webkit-mask:linear-gradient(#0000 42%,#000 74%);mask:linear-gradient(#0000 42%,#000 74%);opacity:var(--o);pointer-events:none}
+.hero::before{content:"";position:absolute;inset:0 0 -50svh;z-index:-1;background:linear-gradient(90deg,#042836e6,#042836b3 30%,#04283600 60%);-webkit-mask:linear-gradient(#0000 28%,#0009 42%,#000 50%,#000 62%,#000b 72%,#0005 85%,#0001 94%,#0000);mask:linear-gradient(#0000 28%,#0009 42%,#000 50%,#000 62%,#000b 72%,#0005 85%,#0001 94%,#0000);opacity:var(--o);pointer-events:none}
 .hero .say{position:relative;padding-bottom:clamp(40px,8vh,84px)}
 .hero h1{font-size:clamp(44px,5.8vw,80px);letter-spacing:-.034em;line-height:1}
 .hero .role{font-size:clamp(20px,2vw,27px);font-weight:500;letter-spacing:-.012em;line-height:1.3;margin-top:16px;max-width:none}
@@ -123,7 +123,7 @@ section+section.stop,section+.stop{padding-top:0}
 
 @media(max-width:860px){
 .split,.calc,.three{grid-template-columns:minmax(0,1fr)}.field text{font-size:1.5px}
-.hero::before{background:linear-gradient(#04283600,#042836d9 60%);-webkit-mask:none;mask:none;top:36%}
+.hero::before{background:linear-gradient(#04283600,#042836d9 34%,#042836d9 56%,#04283699 72%,#04283640 87%,#04283600);-webkit-mask:none;mask:none;top:36%}
 .tag{display:none}.stop{align-items:flex-end;padding-bottom:22svh;min-height:130svh}.career{min-height:150svh}.career .note{padding:20px 22px}.career .note>p{font-size:15.5px;margin-top:6px}.career ol{margin-top:16px}.career li{padding-bottom:12px}.career li div{display:block}.career .when{display:block;line-height:1.5}.career h3{font-size:16.5px}.career li p{font-size:14.5px}.career .when{font-size:13.5px}
 .deck li{position:static;margin-bottom:16px}.sheet{grid-template-columns:minmax(0,1fr);gap:28px;min-height:0;transform:none}
 .sheet .links{margin-top:0;padding-top:22px}.plot text{font-size:21px}.fig .tree{max-height:320px}

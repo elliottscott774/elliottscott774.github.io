@@ -681,7 +681,7 @@ function aim() { // the subject sits right of the words, or above them on a phon
 }
 function place() { // where the page is, measured in stops
   const y = scrollY, mid = stops.map(s => s.offsetTop + s.offsetHeight / 2 - innerHeight / 2); mid[0] = 0; mid[mid.length - 1] = Math.min(mid[mid.length - 1], document.documentElement.scrollHeight - innerHeight);
-  let i = 0; while (i < mid.length - 2 && y > mid[i + 1]) i++; const f = clamp((y - mid[i]) / (mid[i + 1] - mid[i] || 1)), a = views[i], b = views[i + 1]; want = b < a ? (f < .5 ? a : b) : a + (b - a) * f; // a step back to an earlier view happens out of sight, behind the projects
+  let i = 0; while (i < mid.length - 2 && y > mid[i + 1]) i++; const f = clamp((y - mid[i]) / (mid[i + 1] - mid[i] || 1)), a = views[i], b = views[i + 1]; want = a + (b - a) * f; // the camera flies one way round the island, so sections must keep their views in order
   { const r = career.getBoundingClientRect(); atCareer = r.bottom > 0 && r.top < innerHeight }
   const shown = stops.some(s => { const r = s.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }); if (shown !== alive) { alive = shown; if (alive) { p = want; moved = -1; wakeT = -1; prevBoat.set(0, 0, 0) } else { if (raf) { cancelAnimationFrame(raf); raf = 0 } if (tag) { tag.style.opacity = 0; tag.style.visibility = 'hidden' } } } if (alive && !raf) raf = requestAnimationFrame(frame);
 }
