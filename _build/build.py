@@ -193,9 +193,9 @@ page("index", "Elliott Scott | Software developer and data scientist", "Elliott 
 <div class="wrap say"><h1>Elliott Scott</h1><p>I’m a software developer and data scientist. I like making games, studying sports with data, and sailing.</p>
 <div class="links"><a class="btn" href="#projects">Projects</a><a href="{GH}">GitHub</a><a href="{LI}">LinkedIn</a></div></div></header>
 <main id="main">
-{stop("Sailing", "In 2023 I sailed from North Carolina to Bermuda and back. This is the island, drawn from its real coastline.")}
+{stop("Sailing", "In 2023 I sailed from North Carolina to Bermuda, then made the return passage up the Chesapeake Bay to Havre de Grace, Maryland. This is the island, drawn from its real coastline.")}
 <section class="stop career" id="career" data-stop><div class="wrap"><div class="note"><h2>Career</h2><p>I’m from Baltimore, Maryland, and I live in Phoenixville, Pennsylvania.</p><ol>{path_so_far}</ol></div></div><p class="tag" id="tag"><b>From my internships</b>I predicted drone battery life and learned to design and print my own 3D parts.</p></section>
-{stop("Soccer", "I’ve played soccer and coached it, including as head coach of Susquehanna Football Club. Much of what I know about being a leader, I learned on the pitch.")}
+{stop("Soccer", "Soccer has been a big part of my life, first as a player and later as head coach of Susquehanna Football Club. Much of what I know about being a leader, I learned on the pitch.")}
 <section id="projects"><div class="wrap"><h2>Sports Analysis Work</h2><ol class="deck">{deck}</ol></div></section>
 {stop("Games and art", "I spend my spare time making new games and mods for fun. When I want a break from the screen, I paint or pick up my colored pencils.")}
 <section class="crowns" id="games" data-p><div class="pin"><div class="wrap duo"><div class="words"><h2>The 7 Crowns</h2>
