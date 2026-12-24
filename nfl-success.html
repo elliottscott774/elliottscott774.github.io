@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What makes an NFL season a success | Elliott Scott</title>
+<meta name="description" content="Logistic regression on 638 NFL team seasons, with a calculator for winning seasons and playoff odds.">
+<meta name="theme-color" content="#0b5a70">
+<meta property="og:title" content="What makes an NFL season a success | Elliott Scott">
+<meta property="og:description" content="Logistic regression on 638 NFL team seasons, with a calculator for winning seasons and playoff odds.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://elliottscott774.github.io/nfl-success.html">
+<meta property="og:image" content="https://elliottscott774.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://elliottscott774.github.io/nfl-success.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="green page"><div class="wrap"><nav aria-label="Main"><a href="index.html">Elliott Scott</a><a href="index.html#career">Career</a><a href="index.html#projects">Projects</a><a href="index.html#games">Games</a></nav>
+<h1>What makes an NFL season a success</h1><p class="lead">Models a team’s chance of a winning record, a playoff place and a Super Bowl, using 638 team seasons from 2000 to 2019.</p><div class="links"><a class=btn href="nfl-success-report.html" target="_blank" rel="noopener">Read the full report<span class="sr"> (opens in a new tab)</span></a><a href="Modelling%20Success%20in%20the%20NFL.pdf" target="_blank" rel="noopener">Slides<span class="sr"> (opens in a new tab)</span></a></div>
+<div class="stage"><div class="calc"><div><div class="odds"><div><strong id="w"></strong>chance of at least 8 wins</div><div><strong id="o"></strong>chance of the playoffs</div></div>
+<label for="pf">Points scored in the season <output id="pfo"></output></label><input type="range" id="pf" min="160" max="600" value="380">
+<label for="pa">Points allowed <output id="pao"></output></label><input type="range" id="pa" min="170" max="510" value="340"></div>
+<svg id="m" viewBox="-8 -3 116 94" role="img" aria-label="Chart of points scored against points allowed, with lines where the chance of eight wins is 10, 50 and 90 percent"></svg></div></div></div></header>
+<main id="main"><section><div class="wrap"><div class="split"><h2>How it works</h2><div><p>Each measure of success has its own logistic regression: at least eight wins, a playoff place, and a Super Bowl win.</p><p>The first two use points scored and points allowed. The Super Bowl model also uses wins.</p></div></div><div class="split rule"><div><h2>Super Bowl</h2><p>A 16-win season gives about a one in five chance.</p></div><figure><img src="assets/nfl-superbowl.png" width="700" height="432" loading="lazy" alt="Line chart of Super Bowl probability rising from near zero at 8 wins to about 20 percent at 16 wins"><figcaption>Chance of winning the Super Bowl by regular-season wins, from the report.</figcaption></figure></div>
+<div class="more rule"><a href="index.html#projects">All projects</a><a href="routes.html">Next: Predicting NFL receiver routes</a></div></div></section></main>
+<footer class="green"><div class="wrap"><h2>Elliott Scott</h2><div class="links"><a href="mailto:elliottscott774@gmail.com">elliottscott774@gmail.com</a><a href="https://www.linkedin.com/in/elliottscott774/" target="_blank" rel="noopener">LinkedIn<span class="sr"> (opens in a new tab)</span></a><a href="https://github.com/elliottscott774" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a></div></div></footer>
+<script>{const $=i=>document.getElementById(i),s=1/(1+Math.exp(0)),P=(c,f,a)=>1/(1+Math.exp(-(c[0]+c[1]*f+c[2]*a)));
+const W=[1.532309,.040132,-.04266],O=[-.371117,.030934,-.033448],X=v=>(v-160)/4.4,Y=v=>80-(v-170)/4.25;
+const at=(q,f)=>(Math.log(q/(1-q))-W[0]-W[1]*f)/W[2],pc=v=>v>.995?'>99%':v<.005?'<1%':Math.round(v*100)+'%';
+const line=(q,o)=>`<path d="M${X(160)} ${Y(at(q,160))}L${X(600)} ${Y(at(q,600))}" stroke="#f4f6f0" stroke-width="${o}" clip-path="url(#c)"/>`;
+const lab=(q,f)=>`<text x="${X(f)}" y="${Y(at(q,f))}" ${q<.5?'text-anchor="end" dx="-2"':'dx="2.2" dy="4"'}>${q*100}%</text>`;
+$('m').innerHTML=`<defs><clipPath id="c"><rect width="100" height="80"/></clipPath></defs><rect width="100" height="80" fill="#0f6178"/>${line(.1,.35)+line(.5,.9)+line(.9,.35)}<g fill="#f4f6f0" font-size="3.6">${lab(.1,330)+lab(.5,390)+lab(.9,455)}<text x="0" y="88">160</text><text x="100" y="88" text-anchor="end">600</text><text x="50" y="88" text-anchor="middle">Points scored</text><text transform="rotate(-90)" x="-40" y="-3" text-anchor="middle">Points allowed</text></g><circle id="d" r="2.4" fill="#ff8f7a"/>`;
+function draw(){const f=+$('pf').value,a=+$('pa').value;$('pfo').textContent=f;$('pao').textContent=a;$('w').textContent=pc(P(W,f,a));$('o').textContent=pc(P(O,f,a));$('d').setAttribute('cx',X(f));$('d').setAttribute('cy',Y(a))}
+$('pf').oninput=$('pa').oninput=draw;draw()}</script>
+</body>
+</html>

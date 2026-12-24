@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College football win probability | Elliott Scott</title>
+<meta name="description" content="An R Shiny app that estimates college football win probability by play type from 270,112 plays.">
+<meta name="theme-color" content="#0b5a70">
+<meta property="og:title" content="College football win probability | Elliott Scott">
+<meta property="og:description" content="An R Shiny app that estimates college football win probability by play type from 270,112 plays.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://elliottscott774.github.io/college-football.html">
+<meta property="og:image" content="https://elliottscott774.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://elliottscott774.github.io/college-football.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="green page"><div class="wrap"><nav aria-label="Main"><a href="index.html">Elliott Scott</a><a href="index.html#career">Career</a><a href="index.html#projects">Projects</a><a href="index.html#games">Games</a></nav>
+<h1>College football win probability</h1><p class="lead">Estimates the chance of winning by play type and game situation.</p><div class="links"><a class=btn href="https://elliottscott774.shinyapps.io/College_Football_Predicted_Win_Percentages_By_Play_Type/" target="_blank" rel="noopener">Open the app<span class="sr"> (opens in a new tab)</span></a><a href="https://blogs.iu.edu/iuindysii/2024/08/12/estimating-win-probabilities-of-division-i-fbs-football-plays/" target="_blank" rel="noopener">Read the article<span class="sr"> (opens in a new tab)</span></a></div>
+<div class="stage"><h3 style="margin-bottom:22px">Plays modeled, by type</h3><dl class="bars"><dt>Pass</dt><dd><i style="--v:1.0000"></i>125,726</dd><dt>Rush</dt><dd><i style="--v:0.9752"></i>122,612</dd><dt>Punt</dt><dd><i style="--v:0.1297"></i>16,301</dd><dt>Field goal</dt><dd><i style="--v:0.0435"></i>5,473</dd></dl><figure><figcaption>270,112 plays, selected from 1.6 million rows of play-by-play data, 2021 to 2024.</figcaption></figure></div></div></header>
+<main id="main"><section><div class="wrap"><div class="split"><h2>How it works</h2><div><p>Passes, rushes, punts and field goals each have their own model.</p><p>Each is a logistic regression on yards to the end zone, down, distance, quarter and score difference.</p><p>The R Shiny app shows the estimate for a chosen situation and the number of plays of each type.</p></div></div><div class="rule"><div class="split"><h2>Limits</h2><div><p>The model uses the quarter but not the time remaining.</p></div></div></div>
+<div class="more rule"><a href="index.html#projects">All projects</a><a href="transfers.html">Next: Soccer transfer recommendations</a></div></div></section></main>
+<footer class="green"><div class="wrap"><h2>Elliott Scott</h2><div class="links"><a href="mailto:elliottscott774@gmail.com">elliottscott774@gmail.com</a><a href="https://www.linkedin.com/in/elliottscott774/" target="_blank" rel="noopener">LinkedIn<span class="sr"> (opens in a new tab)</span></a><a href="https://github.com/elliottscott774" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a></div></div></footer>
+
+</body>
+</html>

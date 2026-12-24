@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Currents | Elliott Scott</title>
+<meta name="description" content="A Minecraft shader mod that adds flowing water to the Complementary Unbound shaders.">
+<meta name="theme-color" content="#0b5a70">
+<meta property="og:title" content="Water Currents | Elliott Scott">
+<meta property="og:description" content="A Minecraft shader mod that adds flowing water to the Complementary Unbound shaders.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://elliottscott774.github.io/water-currents.html">
+<meta property="og:image" content="https://elliottscott774.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://elliottscott774.github.io/water-currents.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="green page"><div class="wrap"><nav aria-label="Main"><a href="index.html">Elliott Scott</a><a href="index.html#career">Career</a><a href="index.html#projects">Projects</a><a href="index.html#games">Games</a></nav>
+<h1>Water Currents</h1><p class="lead">A Minecraft shader mod that adds flowing water to the Complementary Unbound shaders. Each river gets a current that follows its shape.</p>
+<div class="stage"><video src="assets/water-currents.mp4" poster="assets/water.jpg" controls playsinline preload="metadata" width="1920" height="1080" aria-label="Trailer showing rivers, bridges, petals and underwater particles following the current"></video><figure><figcaption>Filmed in a copy of my world, with extra petals added so the current is easy to see. Music: Echo in the Wind by Aaron Cherof.</figcaption></figure></div></div></header>
+<main id="main"><section><div class="wrap"><div class="split"><h2>How it works</h2><div><p>The mod reads the water around the player and works out which blocks belong to the same river.</p><p>It then solves for a direction in every part of that river, so the current turns gradually through bends and keeps going under bridges. A pond beside the river stays still.</p><p>The result goes to the graphics card as a small map, and the water’s surface and the drifting particles both follow it.</p></div></div>
+<div class="rule"><div class="split"><h2>Keeping it fast</h2><div><p>The game can’t wait for any of this, so each tick only scans a few blocks and the solving happens in the background.</p><p>It only changes how water looks. Boats, swimming and the server are untouched.</p></div></div></div>
+<div class="rule"><div class="split"><h2>Built with</h2><div><p>Java and Fabric, with a patch for the shaders. Complementary Unbound itself is made by Complementary Development, and gives the film its lighting.</p></div></div></div>
+<div class="more rule"><a href="index.html#games">Games</a><a href="pomodoro-dungeon.html">Next: Pomodoro Dungeon</a></div></div></section></main>
+<footer class="green"><div class="wrap"><h2>Elliott Scott</h2><div class="links"><a href="mailto:elliottscott774@gmail.com">elliottscott774@gmail.com</a><a href="https://www.linkedin.com/in/elliottscott774/" target="_blank" rel="noopener">LinkedIn<span class="sr"> (opens in a new tab)</span></a><a href="https://github.com/elliottscott774" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a></div></div></footer>
+
+</body>
+</html>

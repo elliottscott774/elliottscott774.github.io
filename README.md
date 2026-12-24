@@ -1,10 +1,10 @@
-# Elliott Scott Portfolio
+# Elliott Scott's website
 
-This repository contains the source for my personal portfolio website. The site showcases my work in data science and sports analytics.
+Static site for GitHub Pages. The pages, `style.css` and `assets/scene.js` are generated or bundled, so edit the sources:
 
-## HTML Pages
-- `index.html` – Home page with navigation to other sections
-- `about.html` – Background, skills, and contact information
-- `projects.html` – Descriptions of featured projects
+- `_build/build.py` writes every page. Run `python -X utf8 _build/build.py`.
+- `_build/scene.js` is the 3D island on the home page (three.js). `_build/coast.json` is Bermuda's coastline from Natural Earth, public domain.
+- `_build/book.js` turns the pages of The 7 Crowns book. `_build/paper.json` is the bending sheet and `assets/book-pages.js` holds the printed pages.
+- `_build/make.sh <folder>` bundles the scene and writes the pages. The folder needs `npm i three@0.170.0 esbuild@0.24.0`.
 
-You can view the live site at [https://elliottscott774.github.io/](https://elliottscott774.github.io/).
+Fonts: Instrument Sans and Young Serif, SIL Open Font License.
