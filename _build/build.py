@@ -191,6 +191,21 @@ const ask=()=>{due||=requestAnimationFrame(run)};addEventListener('scroll',ask,{
 const eye=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting&&!calm.matches)e.target.play().catch(()=>{});else e.target.pause()});for(const f of films){eye.observe(f);if(calm.matches)f.controls=true}}"""
 
 
+# ---------- book recommender ----------
+WRITERS = json.loads((ROOT / "assets/books/authors.json").read_text(encoding="utf-8"))
+EXAMPLES = json.loads((ROOT / "_build/books/examples.json").read_text(encoding="utf-8"))
+# What the model answers for the Frankenstein passage, shown before anyone runs it
+FRANK = ["Eaton Stannard Barrett", "Mary Brunton", "I. E. M.", "E. Fenwick", "Thomas Frognall Dibdin"]
+
+
+def tomes(extra=""):
+    out = ""
+    for i, who in enumerate(FRANK):
+        title = next(b for n, b in WRITERS if n == who)[0][0]
+        out += f'<li class="c{i}" style="--i:{i};--n:{max(map(len, re.split("[ -]", title)))}"><div class="tome"><span class="spine">{title}</span><span class="cover"><b>{title}</b><i>{who}</i></span></div></li>'
+    return f'<ol class="tomes" {extra}>{out}</ol>'
+
+
 # ---------- home ----------
 GAME = "https://the-7-crowns.seven-crowns.workers.dev/"
 ABOUT = [  # page, what it is, what it is made with
@@ -239,6 +254,11 @@ page("index", "Elliott Scott | Software developer and data scientist", "Elliott 
 {stop(1, "Sailing", "In 2023 I sailed from North Carolina to Bermuda, then made the return passage up the Chesapeake Bay to Havre de Grace, Maryland. This is the island, drawn from its real coastline.")}
 <section class="stop career" id="career" data-stop="2"><div class="wrap"><div class="note"><h2>Career</h2><p>I’m from Baltimore, Maryland, and I live in Phoenixville, Pennsylvania.</p><ol>{path_so_far}</ol></div></div><p class="tag" id="tag"><b>From my internships</b>I predicted drone battery life and learned to design and print my own 3D parts.</p></section>
 <section id="projects"><div class="wrap"><h2>Sports Analysis Work</h2><ol class="deck">{deck}</ol></div></section>
+<section class="library" id="books" data-p><div class="pin"><div class="wrap duo"><div class="words"><h2>Book recommendations by writing style</h2>
+<p>Paste a page from a book you like, and a neural network finds authors who write in a similar way. This was my machine learning project in graduate school, made with two classmates.</p>
+<p class="with">PyTorch LSTM trained on 3,022 books from Project Gutenberg</p>
+<div class="links"><a class="btn" href="book-recommender.html">Try it</a><a href="book-recommender.html#how">How it works</a></div></div>
+<div class="shelf">{tomes('aria-hidden="true"')}<p class="small">What it picks for a passage from Frankenstein</p></div></div></div></section>
 {stop(3, "Soccer", "Soccer has been a big part of my life, first as a player and later as head coach of Susquehanna Football Club. Much of what I know about being a leader, I learned on the pitch.")}
 {stop(4, "Games and art", "I spend my spare time making new games and mods for fun. When I want a break from the screen, I paint or pick up my colored pencils.")}
 <div id="games">
@@ -288,6 +308,26 @@ page("pomodoro-dungeon", "Pomodoro Dungeon | Elliott Scott", "A focus timer for 
 <div class="rule">{split("Under the hood", "The dungeon is a simulation that knows nothing about how it is drawn. It moves in fixed steps and uses seeded random numbers, so the same seed always gives the same levels and the same fights.", "That lets it run faster than real time. If the window was hidden or the computer was asleep, the dungeon works through the steps it missed when you come back.", "The timer compares two clocks: one that keeps going while the computer sleeps, and one that nobody can change. Together they show how much time really passed, so moving the computer’s clock forward doesn’t add study time.", "Each save goes to a temporary file first and is then swapped into place, so a crash can’t leave half a save behind.")}</div>
 <div class="rule">{split("Built with", "TypeScript, three.js and Electron. Every model, texture, sound and level is made by the app’s own code.")}</div>
 <div class="more rule"><a href="index.html#games">Games</a><a href="routes.html">Next: Predicting NFL receiver routes</a></div></div></section></main>""")
+
+# ---------- book recommender page ----------
+BOOKJS = (ROOT / "_build/books/page.js").read_text(encoding="utf-8")
+VALLA = "https://aclanthology.org/2023.ijcnlp-main.43.pdf"
+FLOW = [("250", "words from the passage"), ("300", "numbers for each word"), ("3 × 512", "LSTM layers and their memory"), ("1,932", "authors, each with a score")]
+page("book-recommender", "Book recommendations by writing style | Elliott Scott", "Paste a passage and a neural network, running in your browser, finds authors who write in a similar way.", f"""<main id="main"><div class="green page library"><div class="wrap">
+<h1>Book recommendations by writing style</h1><p class="lead">Paste a passage from a book you like. A neural network finds authors who write in a similar way and suggests what to read next.</p>
+<div class="stage reader"><div class="play" id="picks" role="group" aria-label="Choose a passage">{"".join(f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}">{e["book"]}</button>' for i, e in enumerate(EXAMPLES))}<button type="button" aria-pressed="false">Your own</button></div>
+<div class="leaf" id="leaf"><label class="sr" for="passage">Passage</label><textarea id="passage" rows="8" spellcheck="false" placeholder="Paste a paragraph or two of English prose. Longer passages work better, up to 250 words.">{EXAMPLES[0]["text"]}</textarea></div>
+<div class="run"><button class="btn" id="find" type="button">Find authors</button><p id="say" role="status">These are its picks for this passage, closest first.</p></div>
+<ol class="tomes" id="found"></ol></div></div></div>
+<section id="how"><div class="wrap">{split("How it works", "The passage is put in lower case, its punctuation is removed, and it is cut to 250 words. Each word becomes a list of 300 numbers that the network learned during training.", "Three LSTM layers then read the words in order. An LSTM carries a memory from one word to the next, so the order of the words counts as well as the choice of them.", "The last layer turns that memory into a score for each of 1,932 authors. The five highest scores become the recommendations.", '<ol class="flow">' + "".join(f"<li><b>{n}</b>{t}</li>" for n, t in FLOW) + "</ol>", "The network has 76 million weights. Most of them belong to its vocabulary of 230,003 words.")}
+<div class="rule">{split("Training", "The training text is 3,022 books from Project Gutenberg, cut into passages of seven sentences. The network saw 80 percent of the passages, and the rest were kept back to check it.", "It was trained in PyTorch for 20 epochs with the Adam optimizer and cross-entropy loss. Dropout and gradient clipping kept training steady, and the learning rate halved whenever the check stopped improving.")}</div>
+<div class="rule">{split("Working within our limits", "We knew there were stronger ways to do this. We built a version on DistilBERT, a language model that already knows English, and another that read parts of speech instead of words. Neither could finish training with the time and hardware we had.", f'For comparison, a <a href="{VALLA}">2023 benchmark</a> that tested BERT and other methods on Project Gutenberg and other collections used over 5,000 GPU hours.', "So we compromised on an LSTM trained from scratch, which we could take all the way through 3,022 books and 1,932 authors. It still learned enough about style to make sensible suggestions.")}</div>
+<div class="rule">{split("Results", "On 1,086 books it had never seen, the right author was in its top five 17 percent of the time. That is about 65 times better than guessing among 1,932 authors. Given eight passages from a book instead of one, it rises to 32 percent.", '<div class="score">' + bars([("Books it had never seen", 16.8, "17%"), ("Books it trained on", 88.0, "88%"), ("Guessing", .26, "0.3%")]) + "</div><p class='small'>Right author in the top five, from one passage</p>", "It does better on books it trained on because it learned some of each book along with its author’s style.", "We had only one book for 1,489 of the authors, so holding out whole books would have left nothing to learn those authors from. We split the books by passage instead. Character names can then appear in both training and checking, which is why the test above uses new books.", "A wrong author can still be a good recommendation. For Frankenstein, published in 1818, its picks include novels from 1795, 1813 and 1814.")}</div>
+<div class="rule">{split("Running in your browser", "There is no server behind this page. The saved model was 311 MB, so each weight is stored in 8 bits instead of 32, which cut it to 77 MB. In a test on 2,500 passages, top-five accuracy went from 17.1 to 16.9 percent.", "The page downloads about 11 MB the first time you run it: the network and the 12,000 most common words. Any rarer word is fetched on its own, in about 300 bytes.", "A small WebAssembly routine does the arithmetic. Its scores match PyTorch’s when both use the 8-bit weights.")}</div>
+<div class="rule">{split("The team", "Three of us made this for a deep learning course in my master’s program at Indiana University Indianapolis, in spring 2025.")}</div>
+<div class="more rule"><a href="index.html#books">Back to projects</a><a href="routes.html">Next: Predicting NFL receiver routes</a></div></div></section></main>""",
+     script="const EX=" + json.dumps([e["text"] for e in EXAMPLES], ensure_ascii=False) + ",FIRST=" + json.dumps([next([n, b] for n, b in WRITERS if n == w) for w in FRANK], ensure_ascii=False) + ";\n" + BOOKJS)
+(ROOT / "assets/books/reader.js").write_text((ROOT / "_build/books/reader.js").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
 
 # ---------- routes ----------
 plays = [dict(who=r["who"], game=r["game"].replace(" v ", " against "), pre=[[round(a, 1), round(b, 1)] for a, b in r["pre"][-40:]],
