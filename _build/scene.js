@@ -669,7 +669,8 @@ const wide = [[V(-1.6, 2.5, 14.2), V(-1.9, .55, 6)], [V(-5.3, .95, 12.9), V(-7.0
 
 const tag = document.getElementById('tag');
 let renderer, W = 0, H = 0, ratio, p = 0, want = 0, last = 0, slow = 0, alive = true, raf = 0;
-const stops = [...document.querySelectorAll('[data-stop]')];
+const stops = [...document.querySelectorAll('[data-stop]')], views = stops.map(s => +s.dataset.stop); // data-stop is the camera view, 0 to 5
+const career = document.getElementById('career'); let atCareer = false;
 function size() {
   W = canvas.clientWidth; H = canvas.clientHeight; const tall = W / H < .9; ratio = Math.min(devicePixelRatio || 1, tall ? 1.6 : 1.75) * (size.k || 1);
   renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); PX.value = H * ratio * 1.4; cam.aspect = W / H; cam.fov = tall ? 52 : clamp(38 * 1.6 / (W / H), 34, 46);
@@ -680,7 +681,8 @@ function aim() { // the subject sits right of the words, or above them on a phon
 }
 function place() { // where the page is, measured in stops
   const y = scrollY, mid = stops.map(s => s.offsetTop + s.offsetHeight / 2 - innerHeight / 2); mid[0] = 0; mid[mid.length - 1] = Math.min(mid[mid.length - 1], document.documentElement.scrollHeight - innerHeight);
-  let i = 0; while (i < mid.length - 2 && y > mid[i + 1]) i++; want = i + clamp((y - mid[i]) / (mid[i + 1] - mid[i] || 1));
+  let i = 0; while (i < mid.length - 2 && y > mid[i + 1]) i++; const f = clamp((y - mid[i]) / (mid[i + 1] - mid[i] || 1)), a = views[i], b = views[i + 1]; want = b < a ? (f < .5 ? a : b) : a + (b - a) * f; // a step back to an earlier view happens out of sight, behind the projects
+  { const r = career.getBoundingClientRect(); atCareer = r.bottom > 0 && r.top < innerHeight }
   const shown = stops.some(s => { const r = s.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight }); if (shown !== alive) { alive = shown; if (alive) { p = want; moved = -1; wakeT = -1; prevBoat.set(0, 0, 0) } else { if (raf) { cancelAnimationFrame(raf); raf = 0 } if (tag) { tag.style.opacity = 0; tag.style.visibility = 'hidden' } } } if (alive && !raf) raf = requestAnimationFrame(frame);
 }
 let wakeT = -1, wakeP = 0, wakeV = 0, wakeB = 0; const prevBoat = V(0, 0, 0);
@@ -719,7 +721,7 @@ function draw(ms) {
   drone.rotation.y = .4 + Math.sin(t * .4) * .25 + (p - 2) * 1.1;
   players.forEach(([f, x, z, o, k]) => { const q = f.position, a = Math.sin(t * .8 + o) * .055 * k, b = Math.cos(t * .62 + o * 2) * .05 * k; q.x = x + a; q.z = z + b; GM.compose(tmp2.set(q.x, .01 + Math.abs(Math.sin(t * 6.5 + f.slot * 2.1)) * .003, q.z), GQ.setFromEuler(GE.set(0, Math.atan2(ball.position.x - q.x, ball.position.z - q.z), 0)), tmp3.setScalar(.98)); f.mesh.setMatrixAt(f.slot, GM); f.mesh.instanceMatrix.needsUpdate = true });
   if (tag) { // the drone's label hangs above it while the career card is on screen
-    const a = alive && W > 860 ? ease(.2, .08, Math.abs(p - 2)) : 0; tag.style.opacity = a; tag.style.visibility = a ? 'visible' : 'hidden';
+    const a = alive && atCareer && W > 860 ? ease(.2, .08, Math.abs(p - 2)) : 0; tag.style.opacity = a; tag.style.visibility = a ? 'visible' : 'hidden';
     if (a) { tmp.copy(drone.position); tmp.y += .13; tmp.project(cam); const x = (tmp.x + 1) / 2 * W, y = (1 - tmp.y) / 2 * H, w = tag.offsetWidth, h = tag.offsetHeight, l = clamp(x - w / 2, 16, W - w - 16), gap = Math.max(14, Math.min(H * .07, y - h - 12)); tag.style.transform = `translate(${l}px,${y - gap - h}px)`; tag.style.setProperty('--x', x - l + 'px'); tag.style.setProperty('--l', gap + 'px'); if (W / H < .9 && (y - gap - h < 4 || tag.previousElementSibling.querySelector('.note').getBoundingClientRect().top < y - gap + 8)) tag.style.visibility = 'hidden' } // no room on a small phone
   }
   renderer.render(scene, cam);

@@ -28,23 +28,15 @@ def path(pts):
     return "M" + "L".join(f"{x:.2f} {y:.2f}" for x, y in pts)
 
 
-def grass(x0, x1, y0, y1):
-    out = "".join(f'<rect class="band" x="{x}" y="{y0}" width="5" height="{y1 - y0}"/>' for x in range(x0, x1, 10))
-    out += "".join(f'<path class="yard" d="M{x} {y0}V{y1}"/>' for x in range(x0, x1 + 1, 5))
-    hashes = "".join(f"M{x} {y}v.7" for x in range(x0, x1 + 1) if x % 5 for y in (-9.5, 9))
-    return out + f'<path class="hash" d="{hashes}"/>'
-
-
-def tree(field=True):
+def tree():
     rows = []
     for r in R["routes"]:
         act, pred = aligned(r)
         x, y = act[-1]
         name = r["who"].split()[-1]
         dx, dy, side = {"Moss": (0, -.9, "end"), "Slayton": (3.7, 2.4, "start"), "Kupp": (.4, -.8, "start")}.get(name, (.8, .4, "start"))
-        rows.append(f'<g class="r" tabindex="0" role="img" aria-label="{r["who"]}, {r["game"]}"><path class="hit" d="{path(act)}"/><path class="guess" d="{path(pred)}"/>'
-                    f'<path class="ran" pathLength="1" d="{path(act)}"/><text x="{x + dx:.2f}" y="{y + dy:.2f}" text-anchor="{side}">{name}</text></g>')
-    return ('<svg class="field tree" viewBox="-3 -23 36 42" role="group" aria-label="Ten NFL receiver routes from a shared starting point. Solid lines are the routes players ran, dotted lines are the routes the model predicted.">'
+        rows.append(f'<path class="guess" d="{path(pred)}"/><path class="ran" d="{path(act)}"/><text x="{x + dx:.2f}" y="{y + dy:.2f}" text-anchor="{side}">{name}</text>')
+    return ('<svg class="field tree" viewBox="-3 -22 36 40" role="img" aria-label="Ten NFL receiver routes from a shared starting point. Solid lines are the routes players ran, dotted lines are the routes the model predicted.">'
             + "".join(rows) + '<circle r=".62" fill="#f4f6f0"/></svg>')
 
 
@@ -67,9 +59,11 @@ BGM_CTRL = (
 )
 
 
-def page(name, title, desc, body, current="", script="", sea=False):
-    nav = "".join(f'<a href="{h}"{" aria-current=page" if h == current else ""}>{t}</a>' for h, t in
-                  [("index.html", "Elliott Scott"), ("index.html#career", "Career"), ("index.html#projects", "Projects"), ("index.html#games", "Games")])
+def page(name, title, desc, body, script="", sea=False):
+    home = "" if sea else "index.html"  # on the home page itself a bare # scrolls instead of reloading
+    nav = "".join(f'<a href="{h}"{c}>{t}</a>' for h, t, c in
+                  [("#main" if sea else "index.html", "Elliott Scott", ""), (home + "#career", "Career", ""), (home + "#projects", "Projects", ""),
+                   (home + "#games", "Games", " class=extra"), ("#contact", "Contact", "")])
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -88,10 +82,11 @@ def page(name, title, desc, body, current="", script="", sea=False):
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body{' class="home"' if sea else ""}>
 <a class="skip" href="#main">Skip to content</a>
-{body.replace("<!--nav-->", f'<nav aria-label="Main">{nav}{BGM_CTRL}</nav>')}
-<footer class="{"shore" if sea else "green"}"{" data-stop" if sea else ""}><div class="wrap"><h2>{"Get in touch" if sea else "Elliott Scott"}</h2><div class="links"><a href="{MAIL}">elliottscott774@gmail.com</a><a href="{LI}">LinkedIn</a><a href="{GH}">GitHub</a></div></div></footer>
+<header class="bar"><div class="wrap"><nav aria-label="Main">{nav}{BGM_CTRL}</nav></div></header>
+{body}
+<footer class="{"shore" if sea else "green"}" id="contact"{' data-stop="5"' if sea else ""}><div class="wrap"><h2>Get in touch</h2><div class="links"><a href="{MAIL}">elliottscott774@gmail.com</a><a href="{LI}">LinkedIn</a><a href="{GH}">GitHub</a></div></div></footer>
 {f"<script>{script}</script>" if script else ""}<script src="assets/music.js" defer></script>{'<script src="assets/scene.js" defer></script>' if sea else ""}
 </body>
 </html>
@@ -104,10 +99,10 @@ def project(name, lead, links, stage, rest, desc, script=""):
     i = [p[0] for p in PROJECTS].index(name)
     nxt = PROJECTS[(i + 1) % len(PROJECTS)]
     link = "".join(f'<a {"class=btn " if n == 0 else ""}href="{h}">{t}</a>' for n, (t, h) in enumerate(links))
-    page(name, f"{PROJECTS[i][1]} | Elliott Scott", desc, f"""<header class="green page"><div class="wrap"><!--nav-->
+    page(name, f"{PROJECTS[i][1]} | Elliott Scott", desc, f"""<main id="main"><div class="green page"><div class="wrap">
 <h1>{PROJECTS[i][1]}</h1><p class="lead">{lead}</p><div class="links">{link}</div>
-<div class="stage">{stage}</div></div></header>
-<main id="main"><section><div class="wrap">{rest}
+<div class="stage">{stage}</div></div></div>
+<section><div class="wrap">{rest}
 <div class="more rule"><a href="index.html#projects">All projects</a><a href="{nxt[0]}.html">Next: {nxt[1]}</a></div></div></section></main>""", script=script)
 
 
@@ -125,18 +120,24 @@ PASSES = [("Granit Xhaka", 22), ("Exequiel Palacios", 17), ("Florian Wirtz", 14)
 PLAYS = [("Pass", 125726), ("Rush", 122612), ("Punt", 16301), ("Field goal", 5473)]
 
 
-def thumb_link():
-    out = "".join(f'<rect x="{16 + i * 16}" y="{88 - v * 3:.0f}" width="10" height="{v * 3}" fill="{"#ff8f7a" if i == 0 else "#f4f6f0"}"/>' for i, (_, v) in enumerate(PASSES))
-    return f'<svg viewBox="0 0 154 100" aria-hidden="true">{out}<path d="M10 88H144" stroke="#f4f6f0" stroke-opacity=".5" stroke-width=".7"/></svg>'
+def plot(w, h, inner, label, fs=13):
+    return f'<svg class="plot" viewBox="0 0 {w} {h}" style="--fs:{fs}px" role="img" aria-label="{label}">{inner}</svg>'
 
 
-def curve(k, mid, x0, x1, step=4):
-    return [(x, 1 / (1 + math.exp(-k * (x - mid)))) for x in range(x0, x1 + 1, step)]
+def axis(x0, x1, y, ticks, step=""):
+    """A horizontal rule at each labelled height."""
+    return "".join(f'<path class="ax" d="M{x0} {y(v):.1f}H{x1}"/><text class="soft" x="{x0 - 10}" y="{y(v) + 4.5:.1f}" text-anchor="end">{v}{step}</text>' for v in ticks)
 
 
-def football():
-    return ('<svg viewBox="0 0 150 100" aria-hidden="true"><g transform="rotate(-24 75 50)"><path d="M12 50C32 14 118 14 138 50C118 86 32 86 12 50Z" fill="#ff8f7a"/><path d="M12 50C32 78 118 78 138 50C118 86 32 86 12 50Z" fill="#000" opacity=".16"/>'
-            '<path d="M34 27.500Q42 50 34 72.500M116 27.500Q108 50 116 72.500" fill="none" stroke="#f4f6f0" stroke-width="5"/><path d="M52 42H98M58 36V48M66.500 36V48M75 36V48M83.500 36V48M92 36V48" stroke="#f4f6f0" stroke-width="3" stroke-linecap="round"/></g></svg>')
+# Average win rate at each score difference, read from the project's own chart (NCAA/ScoreDifferenceEffect.png)
+WINS = {-28: 1.4, -27: 0, -26: 0, -25: 1.1, -24: 0, -23: 1.1, -22: 1.8, -21: 2.3, -20: 2.5, -19: 1.6, -18: 3.2, -17: 7.3, -16: 4.6, -15: 3.0, -14: 9.4, -13: 10.5, -12: 9.4, -11: 17.1, -10: 17.8, -9: 17.6, -8: 19.9, -7: 26.7, -6: 30.8, -5: 38.8, -4: 36.3, -3: 37.2, -2: 41.3, -1: 46.1, 0: 50.9, 1: 60.7, 2: 62.8, 3: 65.3, 4: 67.8, 5: 66.2, 6: 73.3, 7: 76.0, 8: 81.1, 9: 79.5, 10: 82.2, 11: 84.5, 12: 90.0, 13: 90.0, 14: 90.0, 15: 92.7, 16: 90.6, 17: 92.7, 18: 95.4, 19: 97.9, 20: 94.1, 21: 96.6, 22: 95.9, 23: 93.6, 24: 98.2, 25: 97.3, 26: 98.2, 27: 98.2, 28: 97.9}
+
+
+def win_rate():
+    x, y = lambda d: 52 + (d + 28) * 8.5, lambda v: 270 - v * 2.5
+    dots = "".join(f'<circle cx="{x(d):.1f}" cy="{y(v):.1f}" r="{5.5 if d == 0 else 3.4}" fill="{"#ff8f7a" if d == 0 else "currentColor"}"/>' for d, v in WINS.items())
+    ticks = "".join(f'<text class="soft" x="{x(d)}" y="298" text-anchor="middle">{t}</text>' for d, t in ((-28, "−28"), (-14, "−14"), (0, "Tied"), (14, "+14"), (28, "+28")))
+    return plot(545, 306, axis(52, 528, y, (0, 50, 100), "%") + ticks + dots, "Scatter chart for the team with the ball. Tied teams win about half the time, teams 14 points behind about 9 percent, and teams 14 points ahead about 90 percent.")
 
 
 def pitch():
@@ -149,16 +150,43 @@ def pitch():
             f'<g {line}><rect width="105" height="68"/><path d="M52.5 0V68M0 13.8H16.5V54.2H0M105 13.8H88.5V54.2H105M0 24.8H5.5V43.2H0M105 24.8H99.5V43.2H105"/><circle cx="52.5" cy="34" r="9.15"/></g>{dots}</svg>')
 
 
-def thumb_nfl():
-    pts = curve(.04, 0, -140, 140)
-    d = path([(x * .5 + 75, 84 - y * 66) for x, y in pts])
-    return f'<svg viewBox="0 0 150 100" aria-hidden="true"><path d="M5 84H145M5 18H145" stroke="#f4f6f0" stroke-opacity=".3" stroke-width=".6"/><path d="{d}" fill="none" stroke="#f4f6f0" stroke-width="2.4" stroke-linecap="round"/><circle cx="85" cy="{84 - 66 / (1 + math.exp(-.8)):.1f}" r="4" fill="#ff8f7a"/></svg>'
+# The report's logistic regressions: intercept, points scored, points allowed
+EIGHT, PLAYOFFS = (1.532309, .040132, -.04266), (-.371117, .030934, -.033448)
 
 
-SCROLL = r"""{const V=[...document.querySelectorAll('[data-p]')],S=[...document.querySelectorAll('.deck li')],Y=[...document.querySelectorAll('.career li')],calm=matchMedia('(prefers-reduced-motion:reduce)'),films=[...document.querySelectorAll('[data-film]')];let due=0;
-const run=()=>{due=0;const h=innerHeight;for(const e of V){const r=e.getBoundingClientRect(),q=calm.matches?1:Math.min(1,Math.max(0,-r.top/(r.height-h||1)));e.style.setProperty('--p',q.toFixed(4));e.style.setProperty('--in',calm.matches?1:Math.min(1,Math.max(0,1-r.top/h)).toFixed(4))}
-for(const e of Y){const f=calm.matches?1:(h*(innerWidth<860?.94:.9)-e.getBoundingClientRect().top)/e.offsetHeight;e.style.setProperty('--f',Math.min(1,Math.max(0,f)).toFixed(4));e.classList.toggle('on',f>=0)}
-S.forEach((e,i)=>{const n=S[i+1];if(!n||calm.matches)return e.style.setProperty('--k',0);const a=e.getBoundingClientRect(),b=n.getBoundingClientRect();e.style.setProperty('--k',Math.min(1,Math.max(0,1-(b.top-a.top)/a.height)).toFixed(3))})};
+def season():
+    """Both chances for a team that allows 340 points."""
+    chance = lambda c, f: 100 / (1 + math.exp(-(c[0] + c[1] * f + c[2] * 340)))
+    x, y = lambda f: 52 + (f - 200) * 1.36, lambda v: 270 - v * 2.5
+    line = lambda c: path([(x(f), y(chance(c, f))) for f in range(200, 551, 5)])
+    ticks = "".join(f'<text class="soft" x="{x(f):.0f}" y="298" text-anchor="middle">{f}</text>' for f in (200, 300, 400, 500))
+    return plot(545, 306, axis(52, 528, y, (0, 50, 100), "%") + ticks
+                + f'<path d="{line(EIGHT)}" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="{line(PLAYOFFS)}" fill="none" stroke="#ff8f7a" stroke-width="2.6"/>'
+                + f'<text class="b" x="{x(322):.0f}" y="{y(66):.0f}" text-anchor="end">At least 8 wins</text><text class="b" x="{x(400):.0f}" y="{y(52):.0f}" style="fill:#ff8f7a">Playoffs</text>',
+                "Line chart. With 340 points allowed, a team that scores 380 has a 91 percent chance of at least eight wins and a 50 percent chance of the playoffs.")
+
+
+def super_bowl():
+    """The report's chart, redrawn from its published coefficients with both point totals held at the average, 350."""
+    x, y = lambda w: 56 + w * 39, lambda v: 290 - v * 11.6
+    pts = [(w, 100 / (1 + math.exp(-(-4.699438 + .436277 * w + (.001244 - .01161) * 350.4)))) for w in range(17)]
+    ticks = "".join(f'<text class="soft" x="{x(w)}" y="316" text-anchor="middle">{w}{" wins" if w == 16 else ""}</text>' for w in (0, 4, 8, 12, 16))
+    return plot(710, 324, axis(56, 690, y, (0, 5, 10, 15, 20), "%") + ticks + f'<path d="{path([(x(w), y(v)) for w, v in pts])}" fill="none" stroke="#0b5a70" stroke-width="2.6" stroke-linejoin="round"/>'
+                + f'<circle cx="{x(16)}" cy="{y(pts[16][1]):.1f}" r="5" fill="#e4574a"/><text class="b" x="{x(16) - 14}" y="{y(pts[16][1]) + 4:.1f}" text-anchor="end">{pts[16][1]:.0f}%</text>',
+                "Line chart of Super Bowl probability rising from about 1 percent at 8 wins to about 20 percent at 16 wins", 14)
+
+
+KEY = '<span class="by"><span class="key"></span>Route he ran</span> <span class="by"><span class="key o"></span>Route the model predicted</span>'
+
+
+SCROLL = r"""{const all=q=>[...document.querySelectorAll(q)],V=all('[data-p]'),S=all('.deck li'),Y=all('.career li'),films=all('[data-film]'),calm=matchMedia('(prefers-reduced-motion:reduce)'),
+night=all('[data-p],[data-stop="4"]'),bar=document.querySelector('.bar'),hero=document.querySelector('.hero'),links=all('nav a:not(:first-child)').map(a=>[a,document.getElementById(a.hash.slice(1))]),unit=n=>Math.min(1,Math.max(0,n));let due=0;
+const run=()=>{due=0;const h=innerHeight,edge=bar.offsetHeight/2;
+for(const e of V){const r=e.getBoundingClientRect();e.style.setProperty('--p',(calm.matches?1:unit(-r.top/(r.height-h||1))).toFixed(4));e.style.setProperty('--in',(calm.matches?1:unit(1-r.top/h)).toFixed(4))}
+bar.classList.toggle('dark',night.some(e=>{const r=e.getBoundingClientRect();return r.top<=edge&&r.bottom>edge}));hero.style.setProperty('--o',unit(1+hero.getBoundingClientRect().top/(h*.75)).toFixed(3));
+for(const[a,e]of links){const r=e.getBoundingClientRect();if(r.top<h*.5&&r.bottom>h*.5)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
+for(const e of Y){const f=calm.matches?1:(h*(innerWidth<860?.94:.9)-e.getBoundingClientRect().top)/e.offsetHeight;e.style.setProperty('--f',unit(f).toFixed(4));e.classList.toggle('on',f>=0)}
+S.forEach((e,i)=>{const n=S[i+1];if(!n||calm.matches||innerWidth<=860)return e.style.setProperty('--k',0);const a=e.getBoundingClientRect(),b=n.getBoundingClientRect();e.style.setProperty('--k',unit(1-(b.top-a.top)/a.height).toFixed(3))})};
 const ask=()=>{due||=requestAnimationFrame(run)};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);calm.addEventListener('change',ask);run();
 const eye=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting&&!calm.matches)e.target.play().catch(()=>{});else e.target.pause()});for(const f of films){eye.observe(f);if(calm.matches)f.controls=true}}"""
 
@@ -171,74 +199,91 @@ ABOUT = [  # page, what it is, what it is made with
     ("college-football", "Pick the down, distance, field position, quarter and score. The app estimates the chance of winning with a pass, rush, punt or field goal.", "R Shiny and 270,112 Division I plays"),
     ("transfers", "Choose a club and the statistics it wants to improve. The app tries players in the squad, predicts how the team’s numbers would change, and suggests who to sign.", "Streamlit and Transfermarkt data"),
     ("nfl-success", "How many points does a team need to score, and how few can it allow? This report estimates the chance of eight wins, the playoffs and a Super Bowl.", "Logistic regression on 638 team seasons, 2000 to 2019")]
-ART = [tree(False), thumb_link(), football(), pitch().replace('role="img"', 'aria-hidden="true"'), thumb_nfl()]
-deck = "".join(f'<li style="--i:{i}"><a class="sheet s{i}" href="{n}.html"><div><h3>{dict(PROJECTS)[n]}</h3><p>{t}</p><p class="with">{w}</p><span class="go">Open</span></div><div class="art" aria-hidden="true">'
-               + ART[i].replace("#f4f6f0", "var(--a)").replace("#ff8f7a", "var(--b)") + "</div></a></li>" for i, (n, t, w) in enumerate(ABOUT))
+FIG = {  # what each card shows, all from the project's own data
+    "routes": ("Ten routes from the same starting point", tree(), KEY),
+    "link-play": ("Average passes in the build-up to a shot", bars([(n, v, v) for n, v in PASSES]), "Bayer Leverkusen, top eight players"),
+    "college-football": ("Win rate by score difference", win_rate(), "For the team with the ball, averaged across game situations"),
+    "transfers": ("", pitch(), ""),
+    "nfl-success": ("Chance of eight wins and the playoffs, by points scored", season(), "For a team that allows 340 points")}
+ALSO = {"routes": ("Kaggle notebook", KAGGLE), "link-play": ("Paper", "Quantifying%20Link%20Play%20in%20Soccer.pdf"), "college-football": ("Live app", SHINY),
+        "transfers": ("Live app", STREAM), "nfl-success": ("Full report", "nfl-success-report.html")}
 
 
-CAREER = [("Summers, 2018 and 2019", "Research Intern", "Drones and 3D printing"),
-          ("2020", "Towson University", "B.S. Computer Science"),
-          ("2021 to 2023", "Booz Allen Hamilton", "Data Science Consultant, analyzed network traffic using Python"),
-          ("2024 to 2025", "Indiana University Indianapolis", "M.S. Applied Data Science, Sports Analytics"),
-          ("2025 to now", "Keystone Sports Construction", "Developer Lead, hired as A.I. Specialist")]
+def card(i, name, text, made):
+    title, (cap, art, note), (also, link) = dict(PROJECTS)[name], FIG[name], ALSO[name]
+    return (f'<li style="--i:{i}"><article class="sheet s{i}"><div class="words"><h3>{title}</h3><p>{text}</p><p class="with">{made}</p>'
+            f'<div class="links"><a class="btn" href="{name}.html" aria-label="View project: {title}">View project</a><a href="{link}">{also}</a></div></div>'
+            f'<figure class="fig">{f"<figcaption>{cap}</figcaption>" if cap else ""}{art}{f"""<p class="note2">{note}</p>""" if note else ""}</figure></article></li>')
+
+
+deck = "".join(card(i, *a) for i, a in enumerate(ABOUT))
+
+
+CAREER = [("2025 to now", "Developer Lead", "Keystone Sports Construction, hired as A.I. Specialist"),
+          ("2024 to 2025", "M.S. Applied Data Science", "Indiana University Indianapolis, Sports Analytics"),
+          ("2021 to 2023", "Data Science Consultant", "Booz Allen Hamilton, analyzed network traffic using Python"),
+          ("2020", "B.S. Computer Science", "Towson University"),
+          ("Summers, 2018 and 2019", "Research Intern", "Drones and 3D printing")]
 path_so_far = "".join(f'<li><i></i><div><h3>{h}</h3><span class="when">{w}</span></div><p>{r}</p></li>' for w, h, r in CAREER)
 
 
-def stop(head, text, extra=""):
-    return f'<section class="stop" data-stop><div class="wrap"><div class="note"><h2>{head}</h2><p>{text}</p>{extra}</div></div></section>'
+def stop(n, head, text, extra=""):
+    """A card beside the island. n is the camera view it belongs to, in scene.js."""
+    return f'<section class="stop" data-stop="{n}"><div class="wrap"><div class="note"><h2>{head}</h2><p>{text}</p>{extra}</div></div></section>'
 
 
 page("index", "Elliott Scott | Software developer and data scientist", "Elliott Scott is a software developer and data scientist in Phoenixville, Pennsylvania.", f"""<canvas id="sea" aria-hidden="true"></canvas>
-<header class="hero" data-stop><div class="wrap"><!--nav--></div>
-<div class="wrap say"><h1>Elliott Scott</h1><p>I’m a software developer and data scientist. I like making games, studying sports with data, and sailing.</p>
-<div class="links"><a class="btn" href="#projects">Projects</a><a href="{GH}">GitHub</a><a href="{LI}">LinkedIn</a></div></div></header>
 <main id="main">
-{stop("Sailing", "In 2023 I sailed from North Carolina to Bermuda, then made the return passage up the Chesapeake Bay to Havre de Grace, Maryland. This is the island, drawn from its real coastline.")}
-<section class="stop career" id="career" data-stop><div class="wrap"><div class="note"><h2>Career</h2><p>I’m from Baltimore, Maryland, and I live in Phoenixville, Pennsylvania.</p><ol>{path_so_far}</ol></div></div><p class="tag" id="tag"><b>From my internships</b>I predicted drone battery life and learned to design and print my own 3D parts.</p></section>
-{stop("Soccer", "Soccer has been a big part of my life, first as a player and later as head coach of Susquehanna Football Club. Much of what I know about being a leader, I learned on the pitch.")}
+<div class="hero" data-stop="0"><div class="wrap say"><h1>Elliott Scott</h1><p class="role">Software developer and data scientist</p><p class="like">I like making games, studying sports with data, and sailing.</p>
+<div class="links"><a class="btn" href="#projects">View projects</a><a href="{GH}">GitHub</a><a href="{LI}">LinkedIn</a><a href="{MAIL}">Email</a></div></div></div>
+<section class="stop career" id="career" data-stop="2"><div class="wrap"><div class="note"><h2>Career</h2><p>I’m from Baltimore, Maryland, and I live in Phoenixville, Pennsylvania.</p><ol>{path_so_far}</ol></div></div><p class="tag" id="tag"><b>From my internships</b>I predicted drone battery life and learned to design and print my own 3D parts.</p></section>
 <section id="projects"><div class="wrap"><h2>Sports Analysis Work</h2><ol class="deck">{deck}</ol></div></section>
-{stop("Games and art", "I spend my spare time making new games and mods for fun. When I want a break from the screen, I paint or pick up my colored pencils.")}
-<section class="crowns" id="games" data-p><div class="pin"><div class="wrap duo"><div class="words"><h2>The 7 Crowns</h2>
-<p>It’s like playing D&amp;D with an AI. You say what happens, then roll for success. Anything is possible, and your adventure awaits!</p>
+{stop(1, "Sailing", "In 2023 I sailed from North Carolina to Bermuda, then made the return passage up the Chesapeake Bay to Havre de Grace, Maryland. This is the island, drawn from its real coastline.")}
+{stop(3, "Soccer", "Soccer has been a big part of my life, first as a player and later as head coach of Susquehanna Football Club. Much of what I know about being a leader, I learned on the pitch.")}
+{stop(4, "Games and art", "I spend my spare time making new games and mods for fun. When I want a break from the screen, I paint or pick up my colored pencils.")}
+<div id="games">
+<section class="crowns" data-p><div class="pin"><div class="wrap duo"><div class="words"><h2>The 7 Crowns</h2>
+<p>It’s like playing D&amp;D with an AI. You say what happens, then roll for success.</p>
 <p class="with">React and TypeScript, hosted on Cloudflare Workers</p>
 <div class="links"><a class="btn" href="{GAME}">Open the game</a><a href="the-7-crowns.html">How it works</a></div>
 <p class="small">The game asks for your email to sign you in. You play with your own OpenAI key.</p></div>
 <div class="desk"><div class="book"><img src="assets/crowns-title.webp" width="1920" height="1020" alt="The 7 Crowns title page, shown as an open storybook on a candlelit desk"></div></div></div></div></section>
 <section class="river" data-p><div class="pin"><video data-film poster="assets/water.jpg" muted loop playsinline preload="none" aria-label="Petals drifting down a Minecraft river at sunset"><source src="assets/water-loop-small.mp4" media="(max-width:860px)" type="video/mp4"><source src="assets/water-loop.mp4" type="video/mp4"></video>
-<div class="wrap words"><h2>Water Currents</h2><p>A Minecraft shader mod that adds flowing water to the Complementary Unbound shaders. Rivers run downstream, around bends and under bridges.</p><p class="with">Java, Fabric and GLSL shaders</p><div class="links"><a class="btn" href="water-currents.html">Watch it</a></div></div></div></section>
+<div class="wrap words"><h2>Water Currents</h2><p>A Minecraft shader mod that adds flowing water to the Complementary Unbound shaders. Rivers run downstream, around bends and under bridges.</p><p class="with">Java, Fabric and GLSL shaders</p><div class="links"><a class="btn" href="water-currents.html">Watch the trailer</a></div></div></div></section>
 <section class="dungeon" data-p><div class="pin"><div class="wrap duo"><div class="words"><h2>Pomodoro Dungeon</h2>
 <p>A focus timer with a dungeon inside it. While you study, a small knight explores, fights and finds loot without any help. The longer you stay focused, the stronger the knight gets.</p>
 <p class="with">TypeScript, three.js and Electron</p>
-<div class="links"><a class="btn" href="pomodoro-dungeon.html">See more</a></div></div>
+<div class="links"><a class="btn" href="pomodoro-dungeon.html">How it works</a></div></div>
 <div class="hall"><div class="floors" aria-hidden="true"><img src="assets/dungeon-crypt.webp" width="1440" height="810" alt="" loading="lazy"><img src="assets/dungeon-flooded.webp" width="1440" height="810" alt="" loading="lazy"><img src="assets/dungeon-forge.webp" width="1440" height="810" alt="" loading="lazy"></div>
 <video data-film class="mini" src="assets/dungeon-widget.mp4" poster="assets/dungeon-widget.jpg" width="720" height="840" muted loop playsinline preload="none" aria-label="The timer at its small desktop size, counting down while a knight fights skeletons in a torchlit crypt"></video></div></div></div></section>
-</main>""", "index.html", script=SCROLL, sea=True)
+</div>
+</main>""", script=SCROLL, sea=True)
 
 # ---------- the 7 crowns ----------
-page("the-7-crowns", "The 7 Crowns | Elliott Scott", "How The 7 Crowns works: an AI fantasy game that runs in the browser on Cloudflare.", f"""<header class="green page"><div class="wrap"><!--nav-->
+page("the-7-crowns", "The 7 Crowns | Elliott Scott", "How The 7 Crowns works: an AI fantasy game that runs in the browser on Cloudflare.", f"""<main id="main"><div class="green page"><div class="wrap">
 <h1>The 7 Crowns</h1><p class="lead">It’s like playing D&amp;D with an AI. You say what happens, then roll for success.</p><div class="links"><a class="btn" href="{GAME}">Open the game</a></div>
-<div class="stage"><img src="assets/crowns-title.webp" width="1920" height="1020" alt="The 7 Crowns title page, shown as an open storybook on a candlelit desk"></div></div></header>
-<main id="main"><section><div class="wrap">{split("What happens in a turn", "You type what you want to do. The game sends it to an OpenAI model along with the parts of the world that matter right then, such as where you are and who is with you.", "The model judges how hard the action is, but it doesn’t roll the dice. The game’s own code does that, so the AI can’t decide whether you got lucky.", "The model answers with structured data as well as prose. It can give you an item, reveal a place or start a fight, but only by choosing from a fixed list of actions. Each answer is checked against a schema before the world changes.")}
+<div class="stage"><img src="assets/crowns-title.webp" width="1920" height="1020" alt="The 7 Crowns title page, shown as an open storybook on a candlelit desk"></div></div></div>
+<section><div class="wrap">{split("What happens in a turn", "You type what you want to do. The game sends it to an OpenAI model along with the parts of the world that matter right then, such as where you are and who is with you.", "The model judges how hard the action is, but it doesn’t roll the dice. The game’s own code does that, so the AI can’t decide whether you got lucky.", "The model answers with structured data as well as prose. It can give you an item, reveal a place or start a fight, but only by choosing from a fixed list of actions. Each answer is checked against a schema before the world changes.")}
 <div class="rule">{split("Keeping the world consistent", "Places and roads are stored as a graph, so a road someone tells you about joins up with the rest of the map. Characters remember what they have seen and heard, and they don’t all know the same things.", "AI requests go through a queue. Whatever the player is waiting for goes first, and background work fits in around it.")}</div>
 <div class="rule">{split("Hosting", "The game runs in the browser, and Cloudflare serves the files. A small Cloudflare Worker sits behind it to store saves and pass requests on to OpenAI.", "Cloudflare Access handles sign-in by emailing a one-time code. The Worker checks that sign-in on every request and uses it to find the player’s saves in R2, which is Cloudflare’s file storage.", "Every save has a version tag. If the game is open on two devices, the Worker refuses a save from the one that has fallen behind, so it can’t overwrite newer progress.", "Players use their own OpenAI key. It stays in their browser, and the Worker passes it along without storing it.")}</div>
 <div class="rule">{split("Built with", "React, TypeScript, Zustand, Zod and Vite, on Cloudflare Workers, Access and R2. There is also a desktop version made with Electron.")}</div>
 <div class="more rule"><a href="index.html#games">Games</a><a href="water-currents.html">Next: Water Currents</a></div></div></section></main>""")
 
 # ---------- water currents ----------
-page("water-currents", "Water Currents | Elliott Scott", "A Minecraft shader mod that adds flowing water to the Complementary Unbound shaders.", f"""<header class="green page"><div class="wrap"><!--nav-->
+page("water-currents", "Water Currents | Elliott Scott", "A Minecraft shader mod that adds flowing water to the Complementary Unbound shaders.", f"""<main id="main"><div class="green page"><div class="wrap">
 <h1>Water Currents</h1><p class="lead">A Minecraft shader mod that adds flowing water to the Complementary Unbound shaders. Each river gets a current that follows its shape.</p>
-<div class="stage"><video src="assets/water-currents.mp4" poster="assets/water.jpg" controls playsinline preload="metadata" width="1920" height="1080" aria-label="Trailer showing rivers, bridges, petals and underwater particles following the current"></video><figure><figcaption>Filmed in a copy of my world, with extra petals added so the current is easy to see. Music: Echo in the Wind by Aaron Cherof.</figcaption></figure></div></div></header>
-<main id="main"><section><div class="wrap">{split("How it works", "The mod reads the water around the player in cells four blocks wide and works out which cells belong to the same river. A pond beside the river stays still.", "It then gives every cell in the river a number, like a height on a hill, and the current runs from high to low. The whole river is worked out together, so the water turns gradually through bends, keeps going under bridges and meets again after an island.", "The directions go to the graphics card as a small texture. The shader reads it to move the water’s surface, and the drifting particles follow the same directions.")}
+<div class="stage"><video src="assets/water-currents.mp4" poster="assets/water.jpg" controls playsinline preload="metadata" width="1920" height="1080" aria-label="Trailer showing rivers, bridges, petals and underwater particles following the current"></video><figure><figcaption>Filmed in a copy of my world, with extra petals added so the current is easy to see. Music: Echo in the Wind by Aaron Cherof.</figcaption></figure></div></div></div>
+<section><div class="wrap">{split("How it works", "The mod reads the water around the player in cells four blocks wide and works out which cells belong to the same river. A pond beside the river stays still.", "It then gives every cell in the river a number, like a height on a hill, and the current runs from high to low. The whole river is worked out together, so the water turns gradually through bends, keeps going under bridges and meets again after an island.", "The directions go to the graphics card as a small texture. The shader reads it to move the water’s surface, and the drifting particles follow the same directions.")}
 <div class="rule">{split("Keeping it fast", "Minecraft updates 20 times a second and can’t wait for any of this. Each update scans at most 256 cells and aims to stop within 0.75 milliseconds. The solving happens on a background thread, at most once a second.", "It only changes how water looks. Boats, swimming and the server are untouched.")}</div>
 <div class="rule">{split("Working with the shaders", "The original shader pack is never edited. When it loads, the mod checks that it is the exact version it was made for, then loads a patched copy in its place. Take the mod out and the original loads again.")}</div>
 <div class="rule">{split("Built with", "Java and GLSL, with Fabric, Mixin and Iris. Complementary Unbound itself is made by Complementary Development, and gives the film its lighting.")}</div>
 <div class="more rule"><a href="index.html#games">Games</a><a href="pomodoro-dungeon.html">Next: Pomodoro Dungeon</a></div></div></section></main>""")
 
 # ---------- pomodoro dungeon ----------
-page("pomodoro-dungeon", "Pomodoro Dungeon | Elliott Scott", "A focus timer for Windows with a 3D dungeon inside it.", f"""<header class="green page"><div class="wrap"><!--nav-->
+page("pomodoro-dungeon", "Pomodoro Dungeon | Elliott Scott", "A focus timer for Windows with a 3D dungeon inside it.", f"""<main id="main"><div class="green page"><div class="wrap">
 <h1>Pomodoro Dungeon</h1><p class="lead">A focus timer for Windows with a 3D dungeon inside it. It sits in a corner of the desktop while you study.</p>
-<div class="stage"><video src="assets/pomodoro-dungeon.mp4" poster="assets/dungeon-poster.jpg" controls playsinline preload="metadata" width="1920" height="1080" aria-label="The knight exploring, fighting two bosses, dying and returning, then the campfire screen shown during a break"></video><figure><figcaption>Recorded in the app. The study history is sample data. No sound.</figcaption></figure></div></div></header>
-<main id="main"><section><div class="wrap">{split("How it works", "Start a session and the knight sets off alone through crypts, flooded halls, catacombs and a forge, with a boss at the end of each one.", "Staying focused makes the knight stronger: half again as strong after 25 minutes, and twice as strong after 50. A long pause wears some of that away.", "When the knight falls, the next attempt starts a little stronger.")}
+<div class="stage"><video src="assets/pomodoro-dungeon.mp4" poster="assets/dungeon-poster.jpg" controls playsinline preload="metadata" width="1920" height="1080" aria-label="The knight exploring, fighting two bosses, dying and returning, then the campfire screen shown during a break"></video><figure><figcaption>Recorded in the app. The study history is sample data. No sound.</figcaption></figure></div></div></div>
+<section><div class="wrap">{split("How it works", "Start a session and the knight sets off alone through crypts, flooded halls, catacombs and a forge, with a boss at the end of each one.", "Staying focused makes the knight stronger: half again as strong after 25 minutes, and twice as strong after 50. A long pause wears some of that away.", "When the knight falls, the next attempt starts a little stronger.")}
 <div class="rule">{split("On your break", "The knight rests at a campfire while you see how long you studied and what happened in the dungeon. Study time earns points for upgrades.", '<img class="shot" src="assets/dungeon-upgrades.webp" width="1600" height="900" alt="The campfire screen with the upgrades panel open" loading="lazy">')}</div>
 <div class="rule">{split("Under the hood", "The dungeon is a simulation that knows nothing about how it is drawn. It moves in fixed steps and uses seeded random numbers, so the same seed always gives the same levels and the same fights.", "That lets it run faster than real time. If the window was hidden or the computer was asleep, the dungeon works through the steps it missed when you come back.", "The timer compares two clocks: one that keeps going while the computer sleeps, and one that nobody can change. Together they show how much time really passed, so moving the computer’s clock forward doesn’t add study time.", "Each save goes to a temporary file first and is then swapped into place, so a crash can’t leave half a save behind.")}</div>
 <div class="rule">{split("Built with", "TypeScript, three.js and Electron. Every model, texture, sound and level is made by the app’s own code.")}</div>
@@ -261,7 +306,7 @@ project("routes", "Predicts a receiver’s route from player movement before the
         """<div class="play" id="plays" role="group" aria-label="Choose a play"></div>
 <svg class="field" id="f" role="img" aria-label="The chosen route on a football field"></svg>
 <div class="run"><button class="btn" id="go">Play</button><input type="range" id="t" min="0" step="1" aria-label="Time after the snap"><output id="gap"></output></div>
-<figure><figcaption><span class="key"></span>Route he ran <span class="key o"></span>Route the model predicted</figcaption></figure>""",
+<figure><figcaption>""" + KEY + """</figcaption></figure>""",
         split("How it works", "The data is Next Gen Stats tracking from the NFL Big Data Bowl, weeks 1 to 6. It records every player’s position ten times a second.",
               "The model is a sequence-to-sequence LSTM built in TensorFlow. One layer reads the movement before the snap and compresses it. Two more unroll that into a position for every moment after it.",
               "It is trained on the squared distance between predicted and actual positions, and stops when the validation plays no longer improve.")
@@ -291,7 +336,7 @@ addEventListener('resize',()=>{view();draw()});pick(5)}""")
 # ---------- link play ----------
 project("link-play", "A study of the players who connect defense and attack, using Bayer Leverkusen’s 2023/24 season.",
         [("Read the paper", "Quantifying%20Link%20Play%20in%20Soccer.pdf"), ("Slides", "Quantifying%20the%20Link%20Player%20in%20Soccer.pptx")],
-        f'<h3 style="margin-bottom:22px">Average passes in the build-up to a shot</h3>{bars([(n, v, v) for n, v in PASSES])}<figure><figcaption>Rounded, top eight players. Data: Hudl StatsBomb.</figcaption></figure>',
+        f'<h3>Average passes in the build-up to a shot</h3>{bars([(n, v, v) for n, v in PASSES])}<figure><figcaption>Rounded, top eight players. Data: Hudl StatsBomb.</figcaption></figure>',
         '<h2>Method</h2><div class="three"><div><h3>Passing network</h3><p>Who passes to whom, and how connected each player is.</p></div><div><h3>Space</h3><p>The area of the pitch each player is closest to.</p></div><div><h3>Pass efficiency</h3><p>Pass Voronoi Efficiency combines a player’s space with how far his passes move toward goal.</p></div></div>'
         + '<div class="rule">' + split("Findings", "Granit Xhaka made the most passes before a shot, but scored lower on efficiency because more of his passes kept possession than moved forward.",
               "Exequiel Palacios and Jonas Hofmann had high efficiency scores.")
@@ -301,10 +346,11 @@ project("link-play", "A study of the players who connect defense and attack, usi
 # ---------- college football ----------
 project("college-football", "Estimates the chance of winning by play type and game situation.",
         [("Open the app", SHINY), ("Read the article", IU)],
-        f'<h3 style="margin-bottom:22px">Plays modeled, by type</h3>{bars([(n, v, f"{v:,}") for n, v in PLAYS], 0)}<figure><figcaption>270,112 plays, selected from 1.6 million rows of play-by-play data, 2021 to 2024.</figcaption></figure>',
+        f'<h3>Win rate by score difference</h3><figure style="max-width:760px">{win_rate()}<figcaption>For the team with the ball, averaged across game situations.</figcaption></figure>',
         split("How it works", "Passes, rushes, punts and field goals each have their own model.",
               "Each is a logistic regression on yards to the end zone, down, distance, quarter and score difference.",
               "The R Shiny app shows the estimate for a chosen situation and the number of plays of each type.")
+        + '<div class="rule">' + split("Data", "270,112 plays, selected from 1.6 million rows of play-by-play data, 2021 to 2024.", f'<div style="margin-top:22px">{bars([(n, v, f"{v:,}") for n, v in PLAYS], 0)}</div>') + "</div>"
         + '<div class="rule">' + split("Limits", "The model uses the quarter but not the time remaining.") + "</div>",
         "An R Shiny app that estimates college football win probability by play type from 270,112 plays.")
 
@@ -327,14 +373,14 @@ project("nfl-success", "Models a team’s chance of a winning record, a playoff 
         split("How it works", "Each measure of success has its own logistic regression: at least eight wins, a playoff place, and a Super Bowl win.",
               "The first two use points scored and points allowed. The Super Bowl model also uses wins.",
               )
-        + '<div class="split rule"><div><h2>Super Bowl</h2><p>A 16-win season gives about a one in five chance.</p></div><figure><img src="assets/nfl-superbowl.png" width="700" height="432" loading="lazy" alt="Line chart of Super Bowl probability rising from near zero at 8 wins to about 20 percent at 16 wins"><figcaption>Chance of winning the Super Bowl by regular-season wins, from the report.</figcaption></figure></div>',
+        + '<div class="split rule"><div><h2>Super Bowl</h2><p>A 16-win season gives about a one in five chance.</p></div><figure>' + super_bowl() + '<figcaption>Chance of winning the Super Bowl by regular-season wins, from the report.</figcaption></figure></div>',
         "Logistic regression on 638 NFL team seasons, with a calculator for winning seasons and playoff odds.",
         r"""{const $=i=>document.getElementById(i),s=1/(1+Math.exp(0)),P=(c,f,a)=>1/(1+Math.exp(-(c[0]+c[1]*f+c[2]*a)));
 const W=[1.532309,.040132,-.04266],O=[-.371117,.030934,-.033448],X=v=>(v-160)/4.4,Y=v=>80-(v-170)/4.25;
 const at=(q,f)=>(Math.log(q/(1-q))-W[0]-W[1]*f)/W[2],pc=v=>v>.995?'>99%':v<.005?'<1%':Math.round(v*100)+'%';
 const line=(q,o)=>`<path d="M${X(160)} ${Y(at(q,160))}L${X(600)} ${Y(at(q,600))}" stroke="#f4f6f0" stroke-width="${o}" clip-path="url(#c)"/>`;
 const lab=(q,f)=>`<text x="${X(f)}" y="${Y(at(q,f))}" ${q<.5?'text-anchor="end" dx="-2"':'dx="2.2" dy="4"'}>${q*100}%</text>`;
-$('m').innerHTML=`<defs><clipPath id="c"><rect width="100" height="80"/></clipPath></defs><rect width="100" height="80" fill="#0f6178"/>${line(.1,.35)+line(.5,.9)+line(.9,.35)}<g fill="#f4f6f0" font-size="3.6">${lab(.1,330)+lab(.5,390)+lab(.9,455)}<text x="0" y="88">160</text><text x="100" y="88" text-anchor="end">600</text><text x="50" y="88" text-anchor="middle">Points scored</text><text transform="rotate(-90)" x="-40" y="-3" text-anchor="middle">Points allowed</text></g><circle id="d" r="2.4" fill="#ff8f7a"/>`;
+$('m').innerHTML=`<defs><clipPath id="c"><rect width="100" height="80"/></clipPath></defs><rect width="100" height="80" fill="#ffffff12"/>${line(.1,.35)+line(.5,.9)+line(.9,.35)}<g fill="#f4f6f0" font-size="3.6">${lab(.1,330)+lab(.5,390)+lab(.9,455)}<text x="0" y="88">160</text><text x="100" y="88" text-anchor="end">600</text><text x="50" y="88" text-anchor="middle">Points scored</text><text transform="rotate(-90)" x="-40" y="-3" text-anchor="middle">Points allowed</text></g><circle id="d" r="2.4" fill="#ff8f7a"/>`;
 function draw(){const f=+$('pf').value,a=+$('pa').value;$('pfo').textContent=f;$('pao').textContent=a;$('w').textContent=pc(P(W,f,a));$('o').textContent=pc(P(O,f,a));$('d').setAttribute('cx',X(f));$('d').setAttribute('cy',Y(a))}
 $('pf').oninput=$('pa').oninput=draw;draw()}""")
 
